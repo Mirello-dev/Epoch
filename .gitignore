@@ -444,3 +444,6 @@ yarn-error.log*
 next-env.d.ts
 
 # End of https://www.toptal.com/developers/gitignore/api/nextjs,dotnetcore,csharp
+# docker env (never commit real secrets, keep the example)
+docker/prod/.env
+!docker/prod/.env.example
