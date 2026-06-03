@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Epoch.Core.Common;
 using Epoch.Core.Dtos;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
@@ -25,7 +26,13 @@ public abstract class IntegrationTestBase : IAsyncLifetime
 
     public Task DisposeAsync() => Task.CompletedTask;
 
-    protected HttpClient CreateClient() => Factory.CreateClient();
+    // An https base address makes the cookie container send the Secure auth
+    // cookies the backend issues; over http they would be silently dropped.
+    protected HttpClient CreateClient() =>
+        Factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+        });
 
     protected static async Task<ApiResponse<T>?> ReadEnvelopeAsync<T>(HttpResponseMessage response) =>
         await response.Content.ReadFromJsonAsync<ApiResponse<T>>(Json);

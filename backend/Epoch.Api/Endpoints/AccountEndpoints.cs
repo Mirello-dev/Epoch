@@ -5,6 +5,7 @@ using Epoch.Core.Dtos;
 using Epoch.Infrastructure.Services;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Epoch.Api.Endpoints;
 
@@ -13,7 +14,7 @@ public static class AccountEndpoints
     public static void MapAccountEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapDelete("/api/account", async (
-            DeleteAccountRequest request,
+            [FromBody] DeleteAccountRequest request,
             IValidator<DeleteAccountRequest> validator,
             AccountService account,
             HttpContext context,

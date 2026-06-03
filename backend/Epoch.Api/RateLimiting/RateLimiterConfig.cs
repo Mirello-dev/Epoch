@@ -12,7 +12,15 @@ public static class RateLimiterConfig
     public const string Signup = "signup";
     public const string ResendVerification = "resend-verification";
 
-    public static void Configure(RateLimiterOptions options)
+    public static void Configure(RateLimiterOptions options) => Configure(options, disableIpLimits: false);
+
+    /// <param name="disableIpLimits">
+    /// When true the IP/email partitioned limiters (login, signup, resend) become
+    /// no-ops. Used by integration tests, where every request shares one source
+    /// IP and would otherwise trip the limits during setup. The per-API-key
+    /// heartbeat limiter always stays active.
+    /// </param>
+    public static void Configure(RateLimiterOptions options, bool disableIpLimits)
     {
         options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
         options.OnRejected = async (context, token) =>
@@ -29,20 +37,20 @@ public static class RateLimiterConfig
             _ => new FixedWindowRateLimiterOptions { PermitLimit = 2, Window = TimeSpan.FromMinutes(1) }));
 
         // Login: max 10 per minute per IP.
-        options.AddPolicy(Login, context => RateLimitPartition.GetFixedWindowLimiter(
-            IpKey(context),
-            _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+        options.AddPolicy(Login, context => Fixed(disableIpLimits, IpKey(context), 10, TimeSpan.FromMinutes(1)));
 
         // Signup: max 5 per minute per IP.
-        options.AddPolicy(Signup, context => RateLimitPartition.GetFixedWindowLimiter(
-            IpKey(context),
-            _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(1) }));
+        options.AddPolicy(Signup, context => Fixed(disableIpLimits, IpKey(context), 5, TimeSpan.FromMinutes(1)));
 
         // Resend verification: max 3 per hour per email.
-        options.AddPolicy(ResendVerification, context => RateLimitPartition.GetFixedWindowLimiter(
-            EmailKey(context),
-            _ => new FixedWindowRateLimiterOptions { PermitLimit = 3, Window = TimeSpan.FromHours(1) }));
+        options.AddPolicy(ResendVerification, context => Fixed(disableIpLimits, EmailKey(context), 3, TimeSpan.FromHours(1)));
     }
+
+    private static RateLimitPartition<string> Fixed(bool disabled, string key, int permit, TimeSpan window) =>
+        disabled
+            ? RateLimitPartition.GetNoLimiter(key)
+            : RateLimitPartition.GetFixedWindowLimiter(
+                key, _ => new FixedWindowRateLimiterOptions { PermitLimit = permit, Window = window });
 
     private static string PartitionKey(HttpContext context, string header, bool fallbackToIp)
     {

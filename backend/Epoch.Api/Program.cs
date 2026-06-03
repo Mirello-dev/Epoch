@@ -61,7 +61,8 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
     });
 
 builder.Services.AddAuthorization();
-builder.Services.AddRateLimiter(RateLimiterConfig.Configure);
+var disableIpLimits = builder.Configuration.GetValue("RateLimiting:DisableIpLimits", false);
+builder.Services.AddRateLimiter(options => RateLimiterConfig.Configure(options, disableIpLimits));
 
 var frontendOrigin = builder.Configuration["FrontendOrigin"]
     ?? builder.Configuration["FRONTEND_ORIGIN"]
