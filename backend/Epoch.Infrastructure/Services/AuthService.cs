@@ -19,6 +19,12 @@ public class AuthService(
 {
     private const int VerificationTtlMinutes = 15;
 
+    public async Task<User> GetUserAsync(Guid userId, CancellationToken ct)
+    {
+        return await db.Users.FirstOrDefaultAsync(u => u.Id == userId, ct)
+            ?? throw AppException.Unauthorized();
+    }
+
     public async Task<User> SignupAsync(SignupRequest request, CancellationToken ct)
     {
         var normalizedEmail = Normalize(request.Email);

@@ -1,0 +1,139 @@
+{
+  "app": {
+    "name": "Epoch",
+    "tagline": "Erfasse die Zeit, die du mit Programmieren verbringst"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "settings": "Einstellungen",
+    "leaderboard": "Bestenliste",
+    "logout": "Abmelden",
+    "login": "Anmelden",
+    "signup": "Registrieren"
+  },
+  "auth": {
+    "emailLabel": "E-Mail",
+    "passwordLabel": "Passwort",
+    "currentPasswordLabel": "Aktuelles Passwort",
+    "newPasswordLabel": "Neues Passwort",
+    "confirmPasswordLabel": "Passwort bestätigen",
+    "signupTitle": "Konto erstellen",
+    "signupSubmit": "Registrieren",
+    "signupHaveAccount": "Bereits ein Konto?",
+    "loginTitle": "Willkommen zurück",
+    "loginSubmit": "Anmelden",
+    "loginNoAccount": "Noch kein Konto?",
+    "verifyTitle": "E-Mail bestätigen",
+    "verifySubtitle": "Gib den 6-stelligen Code ein, den wir dir gesendet haben",
+    "verifySubmit": "Bestätigen",
+    "resend": "Code erneut senden",
+    "resendIn": "Erneut senden in {seconds}s",
+    "passwordsDoNotMatch": "Passwörter stimmen nicht überein",
+    "logout": "Abmelden"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "totalTime": "Gesamtzeit",
+    "topProject": "Top-Projekt",
+    "topLanguage": "Top-Sprache",
+    "topIde": "Top-IDE",
+    "byProject": "Nach Projekt",
+    "byLanguage": "Nach Sprache",
+    "byIde": "Nach IDE",
+    "byOs": "Nach Betriebssystem",
+    "activity": "Aktivität",
+    "noData": "Für diesen Zeitraum wurde noch keine Aktivität erfasst",
+    "none": "Keine",
+    "ranges": {
+      "today": "Heute",
+      "yesterday": "Gestern",
+      "7d": "Letzte 7 Tage",
+      "90d": "Letzte 90 Tage",
+      "all": "Gesamte Zeit"
+    }
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "tabs": {
+      "account": "Konto",
+      "apiKeys": "API-Schlüssel",
+      "preferences": "Präferenzen",
+      "export": "Export"
+    },
+    "account": {
+      "changePassword": "Passwort ändern",
+      "changePasswordSubmit": "Passwort aktualisieren",
+      "passwordChanged": "Passwort aktualisiert",
+      "deleteAccount": "Konto löschen",
+      "deleteWarning": "Dies löscht dein Konto und alle erfassten Daten unwiderruflich.",
+      "deleteConfirmTitle": "Kontolöschung bestätigen",
+      "deleteConfirmBody": "Gib dein Passwort ein, um dein Konto endgültig zu löschen.",
+      "deleteConfirmButton": "Mein Konto löschen"
+    },
+    "apiKeys": {
+      "title": "API-Schlüssel",
+      "new": "Neuer API-Schlüssel",
+      "name": "Name",
+      "created": "Erstellt",
+      "expires": "Läuft ab",
+      "noExpiry": "Kein Ablauf",
+      "lastUsed": "Zuletzt verwendet",
+      "never": "Nie",
+      "revoke": "Widerrufen",
+      "createTitle": "API-Schlüssel erstellen",
+      "namePlaceholder": "z. B. Mein Laptop",
+      "expiryLabel": "Ablaufdatum (optional)",
+      "create": "Erstellen",
+      "createdTitle": "API-Schlüssel erstellt",
+      "createdWarning": "Kopiere diesen Schlüssel jetzt. Aus Sicherheitsgründen wird er nicht erneut angezeigt.",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "close": "Schließen",
+      "empty": "Du hast noch keine API-Schlüssel"
+    },
+    "preferences": {
+      "title": "Präferenzen",
+      "language": "Sprache",
+      "theme": "Design",
+      "themeLight": "Hell",
+      "themeDark": "Dunkel",
+      "themeSystem": "System",
+      "leaderboardVisibility": "Zeige mich auf der öffentlichen Bestenliste",
+      "saved": "Präferenzen gespeichert"
+    },
+    "export": {
+      "title": "Daten exportieren",
+      "description": "Lade alle deine aggregierten Tracking-Daten herunter.",
+      "json": "Als JSON exportieren",
+      "csv": "Als CSV exportieren"
+    }
+  },
+  "leaderboard": {
+    "title": "Bestenliste",
+    "subtitle": "Gesamte Programmierzeit aller teilnehmenden Nutzer",
+    "rank": "Rang",
+    "user": "Nutzer",
+    "totalTime": "Gesamtzeit",
+    "you": "Du",
+    "empty": "Es ist noch niemand auf der Bestenliste"
+  },
+  "common": {
+    "loading": "Wird geladen...",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "hours": "{hours}h {minutes}m",
+    "minutes": "{minutes}m",
+    "error": "Etwas ist schiefgelaufen"
+  },
+  "errors": {
+    "validation_failed": "Bitte überprüfe deine Eingabe und versuche es erneut",
+    "email_already_exists": "Ein Konto mit dieser E-Mail existiert bereits",
+    "invalid_credentials": "Ungültige E-Mail oder Passwort",
+    "email_not_verified": "Bitte bestätige zuerst deine E-Mail",
+    "invalid_verification_code": "Dieser Code ist nicht korrekt",
+    "verification_code_expired": "Dieser Code ist abgelaufen, fordere einen neuen an",
+    "rate_limited": "Zu viele Anfragen, bitte warte einen Moment",
+    "password_mismatch": "Passwort ist nicht korrekt",
+    "internal_error": "Etwas ist schiefgelaufen, bitte versuche es erneut"
+  }
+}

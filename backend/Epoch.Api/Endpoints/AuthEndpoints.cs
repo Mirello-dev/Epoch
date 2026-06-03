@@ -91,6 +91,15 @@ public static class AuthEndpoints
             return Results.Ok(ApiResponse<MessageResponse>.Ok(new MessageResponse("Logged out.")));
         });
 
+        group.MapGet("/me", async (
+            AuthService auth,
+            HttpContext context,
+            CancellationToken ct) =>
+        {
+            var user = await auth.GetUserAsync(context.User.GetUserId(), ct);
+            return Results.Ok(ApiResponse<AuthUserResponse>.Ok(ToUserResponse(user)));
+        }).RequireAuthorization(policy => policy.AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme).RequireAuthenticatedUser());
+
         group.MapPost("/change-password", async (
             ChangePasswordRequest request,
             IValidator<ChangePasswordRequest> validator,
