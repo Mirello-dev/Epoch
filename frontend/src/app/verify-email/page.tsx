@@ -85,6 +85,7 @@ function VerifyForm() {
             inputMode="numeric"
             maxLength={1}
             aria-label={`digit ${index + 1}`}
+            suppressHydrationWarning
             value={digit}
             onChange={(e) => handleChange(index, e.target.value)}
             onKeyDown={(e) => handleKeyDown(index, e)}
