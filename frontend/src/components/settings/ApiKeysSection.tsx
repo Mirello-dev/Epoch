@@ -136,7 +136,7 @@ export default function ApiKeysSection() {
         >
           {created?.key}
         </code>
-        <div className="flex justify-end gap-6">
+        <div className="flex flex-wrap justify-end gap-6">
           <Button text={copied ? t("copied") : t("copy")} keyName="c" onClick={copyKey} />
           <Button
             text={t("close")}

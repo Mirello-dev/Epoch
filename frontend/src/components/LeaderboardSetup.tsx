@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { updateProfile } from "@/lib/auth";
-import { useKeybind } from "@/hooks/useKeybind";
 import { useToast } from "@/components/ui/Toast";
 import Button from "@/components/ui/Button";
 
@@ -37,9 +36,6 @@ export default function LeaderboardSetup() {
       toast.error(t("failed"));
     }
   }
-
-  useKeybind("Alt+Y", () => decide(true), { enabled: visible });
-  useKeybind("Alt+N", () => decide(false), { enabled: visible });
 
   if (!visible) return null;
 

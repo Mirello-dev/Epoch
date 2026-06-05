@@ -64,7 +64,7 @@ export default function DashboardPage() {
 
   return (
     <AppShell bottomBar={bottomBar}>
-      <div className="flex flex-col gap-6 pt-2">
+      <div className="flex flex-col gap-6">
         <h1 className="sr-only">{t("title")}</h1>
         <LeaderboardSetup />
 

@@ -18,7 +18,7 @@ export default function Switch({ checked, onCheckedChange, id, label }: SwitchPr
       aria-label={label}
       className="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center border border-border bg-element transition-colors data-[state=checked]:bg-accent"
     >
-      <SwitchPrimitive.Thumb className="block size-4 translate-x-1 bg-background transition-transform data-[state=checked]:translate-x-6" />
+      <SwitchPrimitive.Thumb className="block size-4 translate-x-1 bg-background transition-transform data-[state=checked]:translate-x-5" />
     </SwitchPrimitive.Root>
   );
 }

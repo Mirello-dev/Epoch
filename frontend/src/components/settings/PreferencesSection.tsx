@@ -81,8 +81,10 @@ function PreferencesForm({ user }: { user: AuthUser }) {
         </select>
       </div>
 
-      <div className="flex items-center justify-between gap-4 max-w-sm">
-        <FieldLabel htmlFor="leaderboard">{t("leaderboardVisibility")}</FieldLabel>
+      <div className="flex max-w-sm items-center justify-between gap-4">
+        <label htmlFor="leaderboard" className="text-sm text-secondary">
+          {t("leaderboardVisibility")}
+        </label>
         <Switch
           id="leaderboard"
           checked={showOnLeaderboard}

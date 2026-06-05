@@ -74,6 +74,24 @@ function VerifyForm() {
     }
   }
 
+  // Distribute a pasted code across the boxes instead of dropping all but the
+  // last digit into the focused input.
+  function handlePaste(event: React.ClipboardEvent<HTMLInputElement>) {
+    event.preventDefault();
+    const pasted = event.clipboardData.getData("text").replace(/\D/g, "").slice(0, LENGTH);
+    if (!pasted) return;
+
+    const next = Array(LENGTH).fill("");
+    for (let i = 0; i < pasted.length; i++) next[i] = pasted[i];
+    setDigits(next);
+    inputs.current[Math.min(pasted.length, LENGTH - 1)]?.focus();
+
+    if (pasted.length === LENGTH && !autoSubmitted.current) {
+      autoSubmitted.current = true;
+      void submit(pasted);
+    }
+  }
+
   async function handleResend() {
     if (countdown > 0) return;
     await resendVerification(email);
@@ -82,40 +100,49 @@ function VerifyForm() {
 
   return (
     <AuthCard description={t("verifySubtitle")}>
-      <div className="flex justify-between gap-2" role="group" aria-label="verification code">
-        {digits.map((digit, index) => (
-          <input
-            key={index}
-            ref={(el) => {
-              inputs.current[index] = el;
-            }}
-            inputMode="numeric"
-            maxLength={1}
-            aria-label={`digit ${index + 1}`}
-            suppressHydrationWarning
-            value={digit}
-            onChange={(e) => handleChange(index, e.target.value)}
-            onKeyDown={(e) => handleKeyDown(index, e)}
-            className="size-12 border border-border bg-element text-center font-mono text-lg text-fg outline-none focus-visible:border-accent"
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit(digits.join(""));
+        }}
+        className="flex flex-col gap-6"
+      >
+        <div className="flex justify-between gap-2" role="group" aria-label="verification code">
+          {digits.map((digit, index) => (
+            <input
+              key={index}
+              ref={(el) => {
+                inputs.current[index] = el;
+              }}
+              inputMode="numeric"
+              maxLength={1}
+              aria-label={`digit ${index + 1}`}
+              suppressHydrationWarning
+              value={digit}
+              onChange={(e) => handleChange(index, e.target.value)}
+              onKeyDown={(e) => handleKeyDown(index, e)}
+              onPaste={handlePaste}
+              className="size-12 border border-border bg-element text-center font-mono text-lg text-fg outline-none focus-visible:border-accent"
+            />
+          ))}
+        </div>
+        <div className="flex flex-col items-start gap-2">
+          <Button
+            type="submit"
+            text={t("verifySubmit")}
+            keyName="enter"
+            disabled={submitting || digits.some((d) => d === "")}
           />
-        ))}
-      </div>
-      <div className="flex flex-col items-start gap-2">
-        <Button
-          text={t("verifySubmit")}
-          keyName="enter"
-          disabled={submitting || digits.some((d) => d === "")}
-          onClick={() => submit(digits.join(""))}
-        />
-        <button
-          type="button"
-          onClick={handleResend}
-          disabled={countdown > 0}
-          className="min-h-11 text-sm text-secondary transition-colors hover:text-fg disabled:text-muted disabled:hover:text-muted"
-        >
-          {countdown > 0 ? t("resendIn", { seconds: countdown }) : t("resend")}
-        </button>
-      </div>
+          <button
+            type="button"
+            onClick={handleResend}
+            disabled={countdown > 0}
+            className="min-h-11 text-sm text-secondary transition-colors hover:text-fg disabled:text-muted disabled:hover:text-muted"
+          >
+            {countdown > 0 ? t("resendIn", { seconds: countdown }) : t("resend")}
+          </button>
+        </div>
+      </form>
     </AuthCard>
   );
 }

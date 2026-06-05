@@ -100,9 +100,9 @@ export default function AccountSection() {
             onChange={(e) => setConfirm(e.target.value)}
           />
         </div>
-        <div className="flex gap-6">
+        <div className="flex flex-wrap gap-6">
           <Button type="submit" text={t("changePasswordSubmit")} keyName="p" />
-          <Button text={tAuth("logout")} keyName="Alt+L" onClick={handleLogout} />
+          <Button text={tAuth("logout")} onClick={handleLogout} />
         </div>
       </form>
     </SettingsSection>

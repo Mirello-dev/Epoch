@@ -13,7 +13,7 @@ export default function SettingsPage() {
 
   return (
     <AppShell>
-      <div className="flex max-w-3xl flex-col gap-16 pt-2">
+      <div className="flex max-w-3xl flex-col gap-16">
         <h1 className="text-lg font-medium text-fg">{t("title")}</h1>
         <AccountSection />
         <ApiKeysSection />

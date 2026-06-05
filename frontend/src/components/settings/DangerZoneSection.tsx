@@ -57,7 +57,7 @@ export default function DangerZoneSection() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          <div className="flex justify-end gap-6">
+          <div className="flex flex-wrap justify-end gap-6">
             <Button text={tCommon("cancel")} onClick={() => setOpen(false)} />
             <Button type="submit" text={t("deleteConfirmButton")} red />
           </div>

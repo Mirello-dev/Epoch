@@ -87,13 +87,6 @@ body {
   background: var(--text-secondary);
 }
 
-kbd {
-  font-family: var(--font-mono), monospace;
-  background: var(--element);
-  padding: 2px 6px;
-  font-size: 13px;
-}
-
 /* Small uppercase section headings in the secondary text colour. */
 .heading-eyebrow {
   font-size: 14px;
