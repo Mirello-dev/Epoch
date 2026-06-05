@@ -2,7 +2,7 @@
 FROM node:22-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm i
 
 # Build stage: produce the standalone Next.js output.
 FROM node:22-alpine AS build
