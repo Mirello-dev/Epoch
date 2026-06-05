@@ -28,7 +28,6 @@ public static class HeartbeatEndpoints
         .WithTags("Heartbeat")
         .RequireAuthorization(policy => policy
             .AddAuthenticationSchemes(ApiKeyAuthenticationHandler.SchemeName)
-            .RequireAuthenticatedUser())
-        .RequireRateLimiting(RateLimiterConfig.Heartbeat);
+            .RequireAuthenticatedUser());
     }
 }

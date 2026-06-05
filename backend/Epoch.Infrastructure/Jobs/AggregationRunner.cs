@@ -38,7 +38,24 @@ public static class AggregationRunner
             return 0;
         }
 
-        var result = AggregationCalculator.Compute(batch);
+        // Durations are derived from the gap to each user's preceding heartbeat.
+        // Seed that predecessor from the rows already processed (at or before the
+        // watermark) so an interval spanning two aggregation runs is not lost.
+        var previousByUser = new Dictionary<Guid, Heartbeat>();
+        foreach (var userId in batch.Select(h => h.UserId).Distinct())
+        {
+            var previous = await db.Heartbeats
+                .Where(h => h.UserId == userId && h.Timestamp <= watermark)
+                .OrderByDescending(h => h.Timestamp)
+                .FirstOrDefaultAsync(ct);
+
+            if (previous is not null)
+            {
+                previousByUser[userId] = previous;
+            }
+        }
+
+        var result = AggregationCalculator.Compute(batch, previousByUser);
 
         await UpsertDailyAsync(db, result, ct);
         await UpsertHourlyAsync(db, result, ct);
@@ -68,12 +85,13 @@ public static class AggregationRunner
                     Language = key.Language,
                     Ide = key.Ide,
                     Os = key.Os,
-                    TotalSeconds = seconds
+                    TotalSeconds = Math.Min(seconds, AggregationCalculator.MaxDailySeconds)
                 });
             }
             else
             {
-                existing.TotalSeconds += seconds;
+                existing.TotalSeconds = Math.Min(
+                    existing.TotalSeconds + seconds, AggregationCalculator.MaxDailySeconds);
             }
         }
     }
@@ -95,12 +113,13 @@ public static class AggregationRunner
                     Hour = key.Hour,
                     Project = key.Project,
                     Language = key.Language,
-                    TotalSeconds = seconds
+                    TotalSeconds = Math.Min(seconds, AggregationCalculator.MaxHourlySeconds)
                 });
             }
             else
             {
-                existing.TotalSeconds += seconds;
+                existing.TotalSeconds = Math.Min(
+                    existing.TotalSeconds + seconds, AggregationCalculator.MaxHourlySeconds);
             }
         }
     }

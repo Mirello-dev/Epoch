@@ -11,56 +11,109 @@ public class AggregationTests
         new() { UserId = user, Timestamp = ts, Project = project, Language = lang, Ide = ide, Os = os, DurationSeconds = seconds };
 
     [Fact]
-    public void Compute_sums_seconds_into_daily_buckets()
+    public void Compute_derives_seconds_from_gaps_between_heartbeats()
     {
         var user = Guid.NewGuid();
         var t = new DateTimeOffset(2026, 1, 2, 10, 15, 0, TimeSpan.Zero);
 
+        // Gaps of 60s and 120s; the client-reported duration (999) is ignored.
         var result = AggregationCalculator.Compute(new[]
         {
-            Hb(user, t, "epoch", "C#", "Rider", "Linux", 60),
-            Hb(user, t.AddMinutes(5), "epoch", "C#", "Rider", "Linux", 120),
-            Hb(user, t.AddMinutes(10), "epoch", "TS", "VS Code", "Linux", 30)
+            Hb(user, t, "epoch", "C#", "Rider", "Linux", 999),
+            Hb(user, t.AddSeconds(60), "epoch", "C#", "Rider", "Linux", 999),
+            Hb(user, t.AddSeconds(180), "epoch", "C#", "Rider", "Linux", 999)
         });
 
-        var csharpKey = new DailyBucketKey(user, new DateOnly(2026, 1, 2), "epoch", "C#", "Rider", "Linux");
-        var tsKey = new DailyBucketKey(user, new DateOnly(2026, 1, 2), "epoch", "TS", "VS Code", "Linux");
-
-        Assert.Equal(180, result.Daily[csharpKey]);
-        Assert.Equal(30, result.Daily[tsKey]);
+        var key = new DailyBucketKey(user, new DateOnly(2026, 1, 2), "epoch", "C#", "Rider", "Linux");
+        Assert.Equal(180, result.Daily[key]);
     }
 
     [Fact]
-    public void Compute_groups_hourly_by_project_and_language()
+    public void Compute_ignores_gaps_longer_than_the_session_timeout()
+    {
+        var user = Guid.NewGuid();
+        var t = new DateTimeOffset(2026, 1, 2, 10, 0, 0, TimeSpan.Zero);
+
+        var result = AggregationCalculator.Compute(new[]
+        {
+            Hb(user, t, "epoch", "C#", "Rider", "Linux", 0),
+            Hb(user, t.AddSeconds(120), "epoch", "C#", "Rider", "Linux", 0),
+            // 600s later: the user was away, so this gap contributes nothing.
+            Hb(user, t.AddSeconds(720), "epoch", "C#", "Rider", "Linux", 0)
+        });
+
+        var key = new DailyBucketKey(user, new DateOnly(2026, 1, 2), "epoch", "C#", "Rider", "Linux");
+        Assert.Equal(120, result.Daily[key]);
+    }
+
+    [Fact]
+    public void Compute_buckets_each_gap_by_its_earlier_heartbeat_hour()
     {
         var user = Guid.NewGuid();
         var h10 = new DateTimeOffset(2026, 1, 2, 10, 0, 0, TimeSpan.Zero);
 
         var result = AggregationCalculator.Compute(new[]
         {
-            Hb(user, h10.AddMinutes(5), "epoch", "C#", "Rider", "Linux", 60),
-            Hb(user, h10.AddMinutes(50), "epoch", "C#", "Rider", "Linux", 60),
-            Hb(user, h10.AddHours(1), "epoch", "C#", "Rider", "Linux", 90)
+            Hb(user, h10.AddMinutes(50), "epoch", "C#", "Rider", "Linux", 0),
+            Hb(user, h10.AddMinutes(51), "epoch", "C#", "Rider", "Linux", 0),
+            Hb(user, h10.AddMinutes(60), "epoch", "C#", "Rider", "Linux", 0),
+            Hb(user, h10.AddMinutes(61), "epoch", "C#", "Rider", "Linux", 0)
         });
 
         var hour10 = new HourlyBucketKey(user, h10, "epoch", "C#");
         var hour11 = new HourlyBucketKey(user, h10.AddHours(1), "epoch", "C#");
 
-        Assert.Equal(120, result.Hourly[hour10]);
-        Assert.Equal(90, result.Hourly[hour11]);
+        // 10:50->10:51 (60s) lands in hour 10; 10:51->11:00 (9min) is dropped as
+        // away; 11:00->11:01 (60s) lands in hour 11.
+        Assert.Equal(60, result.Hourly[hour10]);
+        Assert.Equal(60, result.Hourly[hour11]);
+    }
+
+    [Fact]
+    public void Compute_measures_the_gap_across_runs_using_the_seed()
+    {
+        var user = Guid.NewGuid();
+        var t = new DateTimeOffset(2026, 1, 2, 9, 59, 0, TimeSpan.Zero);
+        var seed = Hb(user, t, "epoch", "C#", "Rider", "Linux", 0);
+
+        var result = AggregationCalculator.Compute(
+            new[] { Hb(user, t.AddSeconds(60), "epoch", "C#", "Rider", "Linux", 0) },
+            new Dictionary<Guid, Heartbeat> { [user] = seed });
+
+        var key = new DailyBucketKey(user, new DateOnly(2026, 1, 2), "epoch", "C#", "Rider", "Linux");
+        Assert.Equal(60, result.Daily[key]);
     }
 
     [Fact]
     public void Compute_normalizes_timestamps_to_utc_before_bucketing()
     {
         var user = Guid.NewGuid();
-        // 00:30 at +02:00 is 22:30 the previous day in UTC.
+        // 00:30 at +02:00 is 22:30 the previous day in UTC; the gap is attributed
+        // to the earlier heartbeat, so it lands on the previous UTC day.
         var local = new DateTimeOffset(2026, 1, 2, 0, 30, 0, TimeSpan.FromHours(2));
 
-        var result = AggregationCalculator.Compute(new[] { Hb(user, local, "p", "l", "i", "o", 60) });
+        var result = AggregationCalculator.Compute(new[]
+        {
+            Hb(user, local, "p", "l", "i", "o", 0),
+            Hb(user, local.AddSeconds(60), "p", "l", "i", "o", 0)
+        });
 
         var expectedDay = new DateOnly(2026, 1, 1);
         Assert.Contains(result.Daily.Keys, k => k.Date == expectedDay);
+    }
+
+    [Fact]
+    public void Single_heartbeat_yields_no_time()
+    {
+        var user = Guid.NewGuid();
+
+        var result = AggregationCalculator.Compute(new[]
+        {
+            Hb(user, new DateTimeOffset(2026, 1, 2, 10, 0, 0, TimeSpan.Zero), "epoch", "C#", "Rider", "Linux", 120)
+        });
+
+        Assert.Empty(result.Daily);
+        Assert.Empty(result.Hourly);
     }
 
     [Fact]

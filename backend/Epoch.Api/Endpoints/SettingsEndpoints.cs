@@ -49,6 +49,28 @@ public static class SettingsEndpoints
             return Results.Ok(ApiResponse<MessageResponse>.Ok(new MessageResponse("API key revoked.")));
         });
 
+        app.MapGet("/api/validate-key", async (
+            HttpRequest request,
+            ApiKeyService apiKeys,
+            CancellationToken ct) =>
+        {
+            var header = request.Headers.Authorization.ToString();
+            const string prefix = "Bearer ";
+            if (!header.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                return Results.Ok(ApiResponse<ValidateApiKeyResponse>.Ok(new ValidateApiKeyResponse(false, null, null)));
+
+            var plainKey = header[prefix.Length..].Trim();
+            if (string.IsNullOrEmpty(plainKey))
+                return Results.Ok(ApiResponse<ValidateApiKeyResponse>.Ok(new ValidateApiKeyResponse(false, null, null)));
+
+            var apiKey = await apiKeys.AuthenticateAsync(plainKey, ct);
+            var response = apiKey is null
+                ? new ValidateApiKeyResponse(false, null, null)
+                : new ValidateApiKeyResponse(true, apiKey.Id, apiKey.UserId);
+
+            return Results.Ok(ApiResponse<ValidateApiKeyResponse>.Ok(response));
+        }).WithTags("Settings").AllowAnonymous();
+
         group.MapPatch("/profile", async (
             UpdateProfileRequest request,
             IValidator<UpdateProfileRequest> validator,

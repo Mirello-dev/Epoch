@@ -22,3 +22,5 @@ public record UpdateProfileRequest(
     string? PreferredTheme);
 
 public record DeleteAccountRequest(string Password);
+
+public record ValidateApiKeyResponse(bool Valid, Guid? KeyId, Guid? UserId);

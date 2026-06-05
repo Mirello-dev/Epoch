@@ -35,9 +35,6 @@ public static class DashboardEndpoints
             return Results.Ok(ApiResponse<LeaderboardResponse>.Ok(board));
         });
 
-        // Public, unauthenticated leaderboard for the /leaderboard page. The
-        // current-user highlight is resolved from the optional JWT cookie when
-        // present, but auth is never required.
         app.MapGet("/api/leaderboard", async (
             DashboardService dashboard,
             CancellationToken ct) =>

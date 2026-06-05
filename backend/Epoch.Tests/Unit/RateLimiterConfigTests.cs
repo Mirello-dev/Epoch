@@ -30,7 +30,6 @@ public class RateLimiterConfigTests
     {
         var names = new[]
         {
-            RateLimiterConfig.Heartbeat,
             RateLimiterConfig.Login,
             RateLimiterConfig.Signup,
             RateLimiterConfig.ResendVerification

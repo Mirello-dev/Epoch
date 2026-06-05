@@ -1,13 +1,11 @@
-using System.Threading.RateLimiting;
 using Epoch.Core.Common;
-using Epoch.Core.Dtos;
 using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
 
 namespace Epoch.Api.RateLimiting;
 
 public static class RateLimiterConfig
 {
-    public const string Heartbeat = "heartbeat";
     public const string Login = "login";
     public const string Signup = "signup";
     public const string ResendVerification = "resend-verification";
@@ -30,11 +28,6 @@ public static class RateLimiterConfig
                 ApiResponse<object>.Fail(ErrorCodes.RateLimited, "Too many requests. Please slow down."),
                 cancellationToken: token);
         };
-
-        // Heartbeat: max 2 per minute per API key.
-        options.AddPolicy(Heartbeat, context => RateLimitPartition.GetFixedWindowLimiter(
-            PartitionKey(context, "Authorization", fallbackToIp: false),
-            _ => new FixedWindowRateLimiterOptions { PermitLimit = 2, Window = TimeSpan.FromMinutes(1) }));
 
         // Login: max 10 per minute per IP.
         options.AddPolicy(Login, context => Fixed(disableIpLimits, IpKey(context), 10, TimeSpan.FromMinutes(1)));

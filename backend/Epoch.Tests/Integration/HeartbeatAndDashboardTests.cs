@@ -63,7 +63,10 @@ public class HeartbeatAndDashboardTests(DatabaseFixture fixture) : IntegrationTe
         var key = await CreateApiKeyAsync(authed);
         var hbClient = ApiKeyClient(key);
 
+        // Coding time is the gap between consecutive heartbeats, so two pings
+        // 120s apart yield 120 seconds. A single ping would yield nothing.
         var now = DateTimeOffset.UtcNow;
+        await hbClient.PostAsJsonAsync("/api/v1/heartbeat", Beat(now.AddSeconds(-120)), Json);
         await hbClient.PostAsJsonAsync("/api/v1/heartbeat", Beat(now), Json);
 
         var before = await authed.GetAsync("/api/dashboard/stats?range=today");
@@ -88,7 +91,9 @@ public class HeartbeatAndDashboardTests(DatabaseFixture fixture) : IntegrationTe
         var key = await CreateApiKeyAsync(authed);
         var hbClient = ApiKeyClient(key);
 
-        await hbClient.PostAsJsonAsync("/api/v1/heartbeat", Beat(DateTimeOffset.UtcNow), Json);
+        var now = DateTimeOffset.UtcNow;
+        await hbClient.PostAsJsonAsync("/api/v1/heartbeat", Beat(now.AddSeconds(-120)), Json);
+        await hbClient.PostAsJsonAsync("/api/v1/heartbeat", Beat(now), Json);
 
         await RunAggregationAsync();
         await RunAggregationAsync();

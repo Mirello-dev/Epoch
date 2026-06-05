@@ -12,27 +12,77 @@ public record AggregationResult(
 
 /// <summary>
 /// Pure, side-effect-free grouping of heartbeats into daily and hourly second
-/// totals. Extracted from the hosted job so the bucketing math can be unit
-/// tested without a database.
+/// totals.
+///
+/// Coding time is derived server-side from the <b>gaps between consecutive
+/// heartbeats</b> of a user, never from the client-reported duration. A
+/// heartbeat is treated only as a signal "I was active at time T"; the worked
+/// interval is the time until the next heartbeat, capped at
+/// <see cref="SessionTimeoutSeconds"/>. Gaps larger than the timeout mean the
+/// user was away and contribute nothing. This makes totals bounded by real
+/// wall-clock time and immune to forged durations or random timestamps.
 /// </summary>
 public static class AggregationCalculator
 {
-    public static AggregationResult Compute(IEnumerable<Heartbeat> heartbeats)
+    /// <summary>
+    /// Maximum gap between two heartbeats that still counts as continuous work.
+    /// The extension pings roughly every 2 minutes while active, so 5 minutes
+    /// tolerates a missed ping while treating longer silences as "away".
+    /// </summary>
+    public const int SessionTimeoutSeconds = 300;
+
+    /// <summary>Wall-clock ceiling for a single hourly bucket row.</summary>
+    public const int MaxHourlySeconds = 3600;
+
+    /// <summary>Wall-clock ceiling for a single daily bucket row.</summary>
+    public const int MaxDailySeconds = 86400;
+
+    /// <param name="heartbeats">The batch of heartbeats to fold in.</param>
+    /// <param name="previousByUser">
+    /// The most recent already-processed heartbeat per user (timestamp at or
+    /// before the aggregation watermark). Used to seed the gap calculation so
+    /// intervals that straddle two aggregation runs are still measured. May be
+    /// null on a cold start.
+    /// </param>
+    /// <param name="timeoutSeconds">Session timeout; see <see cref="SessionTimeoutSeconds"/>.</param>
+    public static AggregationResult Compute(
+        IEnumerable<Heartbeat> heartbeats,
+        IReadOnlyDictionary<Guid, Heartbeat>? previousByUser = null,
+        int timeoutSeconds = SessionTimeoutSeconds)
     {
         var daily = new Dictionary<DailyBucketKey, long>();
         var hourly = new Dictionary<HourlyBucketKey, long>();
 
-        foreach (var hb in heartbeats)
+        foreach (var group in heartbeats.GroupBy(h => h.UserId))
         {
-            var utc = hb.Timestamp.ToUniversalTime();
-            var date = DateOnly.FromDateTime(utc.UtcDateTime);
-            var hour = new DateTimeOffset(utc.Year, utc.Month, utc.Day, utc.Hour, 0, 0, TimeSpan.Zero);
+            Heartbeat? prev = null;
+            if (previousByUser is not null && previousByUser.TryGetValue(group.Key, out var seed))
+            {
+                prev = seed;
+            }
 
-            var dKey = new DailyBucketKey(hb.UserId, date, hb.Project, hb.Language, hb.Ide, hb.Os);
-            daily[dKey] = daily.GetValueOrDefault(dKey) + hb.DurationSeconds;
+            foreach (var curr in group.OrderBy(h => h.Timestamp))
+            {
+                if (prev is not null)
+                {
+                    var gapSeconds = (curr.Timestamp - prev.Timestamp).TotalSeconds;
+                    if (gapSeconds > 0 && gapSeconds <= timeoutSeconds)
+                    {
+                        var seconds = (long)gapSeconds;
+                        var utc = prev.Timestamp.ToUniversalTime();
+                        var date = DateOnly.FromDateTime(utc.UtcDateTime);
+                        var hour = new DateTimeOffset(utc.Year, utc.Month, utc.Day, utc.Hour, 0, 0, TimeSpan.Zero);
 
-            var hKey = new HourlyBucketKey(hb.UserId, hour, hb.Project, hb.Language);
-            hourly[hKey] = hourly.GetValueOrDefault(hKey) + hb.DurationSeconds;
+                        var dKey = new DailyBucketKey(prev.UserId, date, prev.Project, prev.Language, prev.Ide, prev.Os);
+                        daily[dKey] = daily.GetValueOrDefault(dKey) + seconds;
+
+                        var hKey = new HourlyBucketKey(prev.UserId, hour, prev.Project, prev.Language);
+                        hourly[hKey] = hourly.GetValueOrDefault(hKey) + seconds;
+                    }
+                }
+
+                prev = curr;
+            }
         }
 
         return new AggregationResult(daily, hourly);

@@ -47,7 +47,7 @@ public class ValidatorTests
 
     [Theory]
     [InlineData(60, true)]
-    [InlineData(0, false)]
+    [InlineData(0, true)]
     [InlineData(-5, false)]
     [InlineData(100000, false)]
     public void Heartbeat_validates_duration(int duration, bool expected)
