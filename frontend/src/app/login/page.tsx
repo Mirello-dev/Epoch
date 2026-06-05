@@ -9,7 +9,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Mail, KeyRound } from "lucide-react";
 import { login } from "@/lib/auth";
 import { ApiRequestError } from "@/lib/api";
-import { setLocaleCookie } from "@/lib/preferences";
 import { useErrorText } from "@/hooks/useErrorText";
 import AuthCard from "@/components/AuthCard";
 import Button from "@/components/ui/Button";
@@ -35,7 +34,8 @@ function LoginForm() {
     try {
       const { user } = await login(email, password);
       setTheme(user.preferredTheme);
-      setLocaleCookie(user.preferredLanguage);
+      // Language follows the browser/system locale by default; it is only
+      // pinned once the user explicitly chooses one in preferences.
       await queryClient.invalidateQueries({ queryKey: ["currentUser"] });
       router.push(params.get("redirect") ?? "/dashboard");
     } catch (err) {

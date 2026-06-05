@@ -27,6 +27,17 @@ test.describe("preferences", () => {
     await expect(page.locator("html")).not.toHaveClass(/dark/);
   });
 
+  test("navbar theme toggle also updates the preferences selector", async ({ page }) => {
+    await page.goto("/settings");
+    await page.selectOption("#theme", "light");
+    await expect(page.locator("#theme")).toHaveValue("light");
+
+    await page.getByRole("button", { name: "Toggle theme" }).click();
+
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    await expect(page.locator("#theme")).toHaveValue("dark");
+  });
+
   test("leaderboard visibility toggle is interactive", async ({ page }) => {
     await page.goto("/settings");
 

@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
-import { useTheme } from "next-themes";
+import { useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { updateProfile } from "@/lib/auth";
 import { setLocaleCookie } from "@/lib/preferences";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useThemeSync } from "@/hooks/useThemeSync";
 import { useToast } from "@/components/ui/Toast";
 import SettingsSection, { FieldLabel } from "./SettingsSection";
 import Switch from "@/components/ui/Switch";
@@ -30,13 +30,22 @@ export default function PreferencesSection() {
 function PreferencesForm({ user }: { user: AuthUser }) {
   const t = useTranslations("settings.preferences");
   const router = useRouter();
-  const { setTheme } = useTheme();
   const queryClient = useQueryClient();
   const toast = useToast();
+  // The currently active locale (browser/system default until the user picks).
+  const locale = useLocale();
+  // Theme is driven by next-themes so the navbar toggle and this selector stay
+  // in sync; applyTheme also persists the choice to the profile.
+  const { theme, applyTheme } = useThemeSync();
 
-  const [language, setLanguage] = useState(user.preferredLanguage);
-  const [theme, setLocalTheme] = useState(user.preferredTheme);
+  const [language, setLanguage] = useState(locale);
   const [showOnLeaderboard, setShowOnLeaderboard] = useState(user.showOnLeaderboard);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read next-themes value only after hydration
+    setMounted(true);
+  }, []);
 
   async function persist(body: Parameters<typeof updateProfile>[0]) {
     await updateProfile(body);
@@ -51,16 +60,13 @@ function PreferencesForm({ user }: { user: AuthUser }) {
     router.refresh();
   }
 
-  async function handleTheme(value: string) {
-    setLocalTheme(value);
-    setTheme(value);
-    await persist({ preferredTheme: value });
-  }
-
   async function handleVisibility(value: boolean) {
     setShowOnLeaderboard(value);
     await persist({ showOnLeaderboard: value });
   }
+
+  // Before hydration next-themes' value is unknown; fall back to the stored one.
+  const themeValue = mounted ? theme ?? user.preferredTheme : user.preferredTheme;
 
   return (
     <SettingsSection title={t("title")}>
@@ -74,7 +80,7 @@ function PreferencesForm({ user }: { user: AuthUser }) {
 
       <div>
         <FieldLabel htmlFor="theme">{t("theme")}</FieldLabel>
-        <select id="theme" className={SELECT_CLASS} value={theme} onChange={(e) => handleTheme(e.target.value)}>
+        <select id="theme" className={SELECT_CLASS} value={themeValue} onChange={(e) => applyTheme(e.target.value)}>
           <option value="light">{t("themeLight")}</option>
           <option value="dark">{t("themeDark")}</option>
           <option value="system">{t("themeSystem")}</option>

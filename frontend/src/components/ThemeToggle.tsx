@@ -1,11 +1,11 @@
 "use client";
 
-import { useTheme } from "next-themes";
 import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useThemeSync } from "@/hooks/useThemeSync";
 
 export default function ThemeToggle() {
-  const { resolvedTheme, setTheme } = useTheme();
+  const { resolvedTheme, applyTheme } = useThemeSync();
   const [mounted, setMounted] = useState(false);
 
   // Theme is unknown during SSR; defer icon rendering until after hydration to
@@ -21,7 +21,7 @@ export default function ThemeToggle() {
     <button
       type="button"
       aria-label="Toggle theme"
-      onClick={() => setTheme(isDark ? "light" : "dark")}
+      onClick={() => applyTheme(isDark ? "light" : "dark")}
       className="flex size-9 items-center justify-center border border-border text-secondary transition-colors hover:text-fg"
     >
       {mounted ? isDark ? <Sun size={16} /> : <Moon size={16} /> : <span className="size-4" />}
