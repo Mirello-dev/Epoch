@@ -18,8 +18,14 @@ public class ExportTests(DatabaseFixture fixture) : IntegrationTestBase(fixture)
 
         var hbClient = CreateClient();
         hbClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", key);
+        // Coding time is derived from the gap between consecutive heartbeats, not
+        // from the reported duration (999 is ignored). Two pings 120s apart in the
+        // same project/language therefore aggregate to exactly 120 seconds.
+        var now = DateTimeOffset.UtcNow;
         await hbClient.PostAsJsonAsync("/api/v1/heartbeat",
-            new HeartbeatRequest(DateTimeOffset.UtcNow, "Rider", "Linux", "epoch", "C#", "f.cs", 120), Json);
+            new HeartbeatRequest(now.AddSeconds(-120), "Rider", "Linux", "epoch", "C#", "f.cs", 999), Json);
+        await hbClient.PostAsJsonAsync("/api/v1/heartbeat",
+            new HeartbeatRequest(now, "Rider", "Linux", "epoch", "C#", "f.cs", 999), Json);
 
         using var scope = Factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<EpochDbContext>();

@@ -39,20 +39,24 @@ public class HeartbeatAndDashboardTests(DatabaseFixture fixture) : IntegrationTe
     }
 
     [Fact]
-    public async Task Heartbeat_ingests_then_rate_limits_after_two_per_minute()
+    public async Task Heartbeat_ingests_are_not_rate_limited()
     {
         var authed = CreateClient();
         await RegisterVerifiedUserAsync(authed);
         var key = await CreateApiKeyAsync(authed);
         var hbClient = ApiKeyClient(key);
 
-        var first = await hbClient.PostAsJsonAsync("/api/v1/heartbeat", Beat(DateTimeOffset.UtcNow), Json);
-        var second = await hbClient.PostAsJsonAsync("/api/v1/heartbeat", Beat(DateTimeOffset.UtcNow), Json);
-        var third = await hbClient.PostAsJsonAsync("/api/v1/heartbeat", Beat(DateTimeOffset.UtcNow), Json);
+        // The active extension pings every couple of minutes; heartbeat ingestion
+        // is intentionally not rate limited, so a burst of pings all succeed.
+        // Distinct timestamps avoid the server-side idempotency drop for replays.
+        var now = DateTimeOffset.UtcNow;
+        var first = await hbClient.PostAsJsonAsync("/api/v1/heartbeat", Beat(now.AddSeconds(-2)), Json);
+        var second = await hbClient.PostAsJsonAsync("/api/v1/heartbeat", Beat(now.AddSeconds(-1)), Json);
+        var third = await hbClient.PostAsJsonAsync("/api/v1/heartbeat", Beat(now), Json);
 
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
         Assert.Equal(HttpStatusCode.OK, second.StatusCode);
-        Assert.Equal(HttpStatusCode.TooManyRequests, third.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, third.StatusCode);
     }
 
     [Fact]
