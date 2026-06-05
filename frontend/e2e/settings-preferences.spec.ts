@@ -9,7 +9,6 @@ test.describe("preferences", () => {
 
   test("language switch DE to EN updates a heading", async ({ page }) => {
     await page.goto("/settings");
-    await page.getByRole("tab", { name: "Preferences" }).click();
 
     await page.selectOption("#language", "de");
     await expect(page.getByRole("heading", { name: "Einstellungen" })).toBeVisible();
@@ -20,7 +19,6 @@ test.describe("preferences", () => {
 
   test("theme switch toggles the dark class on the root element", async ({ page }) => {
     await page.goto("/settings");
-    await page.getByRole("tab", { name: "Preferences" }).click();
 
     await page.selectOption("#theme", "dark");
     await expect(page.locator("html")).toHaveClass(/dark/);
@@ -31,7 +29,6 @@ test.describe("preferences", () => {
 
   test("leaderboard visibility toggle is interactive", async ({ page }) => {
     await page.goto("/settings");
-    await page.getByRole("tab", { name: "Preferences" }).click();
 
     const toggle = page.getByRole("switch");
     await expect(toggle).toHaveAttribute("data-state", "checked");

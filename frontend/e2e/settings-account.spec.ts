@@ -7,7 +7,7 @@ test.describe("account settings", () => {
     await mockApi(page);
   });
 
-  test("change password shows a success message", async ({ page }) => {
+  test("change password shows a success toast", async ({ page }) => {
     await page.goto("/settings");
     await page.fill("#current-password", "password123");
     await page.fill("#new-password", "newpassword456");

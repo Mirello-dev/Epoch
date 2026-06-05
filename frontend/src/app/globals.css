@@ -3,48 +3,105 @@
 /* Drive dark mode from the .dark class that next-themes toggles on <html>. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+  Ziit-inspired flat design system. Three text levels expressed through colour
+  (not size), 1px translucent borders, raised surfaces via --element, and an
+  accent used extremely sparingly. Light is a faithful inversion of the dark
+  aesthetic so the theme toggle keeps working.
+*/
 :root {
-  --background: #f7f7f8;
-  --foreground: #18181b;
-  --card: #ffffff;
-  --card-foreground: #18181b;
-  --muted: #6b7280;
-  --border: #e4e4e7;
-  --primary: #4f46e5;
-  --primary-foreground: #ffffff;
-  --accent: #eef2ff;
-  --danger: #dc2626;
+  --background: #f5f5f4;
+  --element: #e7e7e4;
+  --border: rgba(0, 0, 0, 0.12);
+  --accent: #5b4bd6;
+  --text: #1a1a19;
+  --text-secondary: #56564f;
+  --text-muted: #9a9a92;
+
+  --danger: #c0392b;
+  --danger-bg: #f3dcd8;
+  --success: #2e7d32;
+  --success-bg: #dcecdd;
 }
 
 .dark {
-  --background: #09090b;
-  --foreground: #fafafa;
-  --card: #18181b;
-  --card-foreground: #fafafa;
-  --muted: #a1a1aa;
-  --border: #27272a;
-  --primary: #818cf8;
-  --primary-foreground: #1e1b4b;
-  --accent: #1e1b4b;
-  --danger: #f87171;
+  --background: #161615;
+  --element: #262624;
+  --border: rgba(255, 255, 255, 0.1);
+  --accent: #7c6cff;
+  --text: #ededeb;
+  --text-secondary: #a3a39c;
+  --text-muted: #5e5e58;
+
+  --danger: #ff5555;
+  --danger-bg: #301616;
+  --success: #4caf50;
+  --success-bg: #163016;
 }
 
 @theme inline {
   --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-muted: var(--muted);
+  --color-element: var(--element);
   --color-border: var(--border);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
   --color-accent: var(--accent);
+  --color-fg: var(--text);
+  --color-secondary: var(--text-secondary);
+  --color-muted: var(--text-muted);
   --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
+* {
+  box-sizing: border-box;
+}
+
+html,
 body {
   background: var(--background);
-  color: var(--foreground);
+  color: var(--text);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Thin, minimal scrollbar. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-secondary) transparent;
+}
+*::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--text-secondary);
+}
+
+kbd {
+  font-family: var(--font-mono), monospace;
+  background: var(--element);
+  padding: 2px 6px;
+  font-size: 13px;
+}
+
+/* Small uppercase section headings in the secondary text colour. */
+.heading-eyebrow {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.font-mono {
+  font-family: var(--font-mono), monospace;
 }

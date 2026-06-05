@@ -1,86 +1,106 @@
 "use client";
 
-import Link from "next/link";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { fetchLeaderboard } from "@/lib/keys";
-import { Card } from "@/components/ui/Card";
-import DurationText from "@/components/dashboard/DurationText";
-import ThemeToggle from "@/components/ThemeToggle";
+import { splitDuration } from "@/lib/format";
+import AppShell from "@/components/AppShell";
+import type { LeaderboardItem } from "@/lib/types";
+
+type SortKey = "rank" | "time";
+type SortDir = "asc" | "desc";
+
+function timeLabel(seconds: number): string {
+  const { hours, minutes } = splitDuration(seconds);
+  return `${hours}h ${minutes}m`;
+}
 
 export default function LeaderboardPage() {
   const t = useTranslations("leaderboard");
-  const tNav = useTranslations("nav");
+  const [sortKey, setSortKey] = useState<SortKey>("time");
+  const [sortDir, setSortDir] = useState<SortDir>("desc");
 
-  const { data } = useQuery({
-    queryKey: ["leaderboard"],
-    queryFn: fetchLeaderboard,
-  });
-
+  const { data } = useQuery({ queryKey: ["leaderboard"], queryFn: fetchLeaderboard });
   const entries = data?.entries ?? [];
 
+  function toggleSort(key: SortKey) {
+    if (key === sortKey) {
+      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    } else {
+      setSortKey(key);
+      setSortDir("desc");
+    }
+  }
+
+  const sorted = [...entries].sort((a, b) => {
+    const factor = sortDir === "asc" ? 1 : -1;
+    if (sortKey === "time") return (a.totalSeconds - b.totalSeconds) * factor;
+    return a.anonymousRank.localeCompare(b.anonymousRank) * factor;
+  });
+
+  const indicator = (key: SortKey) =>
+    sortKey === key ? (sortDir === "asc" ? " ↑" : " ↓") : "";
+
   return (
-    <div className="min-h-screen">
-      <header className="border-b border-border bg-card">
-        <nav className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
-          <Link href="/" className="text-lg font-semibold text-foreground">
-            Epoch
-          </Link>
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <Link
-              href="/login"
-              className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-primary"
-            >
-              {tNav("login")}
-            </Link>
-          </div>
-        </nav>
-      </header>
+    <AppShell>
+      <div className="flex flex-col gap-6 pt-2">
+        <div>
+          <h1 className="text-lg font-medium text-fg">{t("title")}</h1>
+          <p className="mt-1 text-sm text-secondary">{t("subtitle")}</p>
+        </div>
 
-      <main className="mx-auto max-w-4xl px-4 py-8">
-        <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
-        <p className="mt-1 text-sm text-muted">{t("subtitle")}</p>
-
-        <Card className="mt-6 p-0">
-          {entries.length === 0 ? (
-            <p className="p-5 text-sm text-muted">{t("empty")}</p>
-          ) : (
-            <table className="w-full text-sm">
+        {sorted.length === 0 ? (
+          <p className="italic text-secondary">{t("empty")}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse">
               <thead>
-                <tr className="border-b border-border text-left text-muted">
-                  <th className="px-4 py-3 font-medium">{t("rank")}</th>
-                  <th className="px-4 py-3 font-medium">{t("user")}</th>
-                  <th className="px-4 py-3 text-right font-medium">{t("totalTime")}</th>
+                <tr className="select-none border border-border bg-background">
+                  <th
+                    onClick={() => toggleSort("rank")}
+                    className={`cursor-pointer px-4 py-3 text-left text-sm font-medium ${
+                      sortKey === "rank" ? "text-fg" : "text-secondary"
+                    }`}
+                  >
+                    {t("user")}
+                    {indicator("rank")}
+                  </th>
+                  <th
+                    onClick={() => toggleSort("time")}
+                    className={`cursor-pointer px-4 py-3 text-right text-sm font-medium ${
+                      sortKey === "time" ? "text-fg" : "text-secondary"
+                    }`}
+                  >
+                    {t("totalTime")}
+                    {indicator("time")}
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                {entries.map((entry, index) => (
+                {sorted.map((entry: LeaderboardItem, index) => (
                   <tr
                     key={entry.anonymousRank + index}
-                    className={`border-b border-border last:border-0 ${
-                      entry.isCurrentUser ? "bg-accent font-medium" : ""
-                    }`}
+                    className={`h-12 border-b border-border ${entry.isCurrentUser ? "bg-element" : ""}`}
                   >
-                    <td className="px-4 py-3 text-muted">#{index + 1}</td>
-                    <td className="px-4 py-3 text-foreground">
+                    <td className="px-4 font-mono text-sm text-muted">
                       {entry.anonymousRank}
                       {entry.isCurrentUser && (
-                        <span className="ml-2 rounded bg-primary px-1.5 py-0.5 text-xs text-primary-foreground">
+                        <span className="ml-2 bg-accent px-1.5 py-0.5 font-sans text-xs text-background">
                           {t("you")}
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-right text-foreground">
-                      <DurationText seconds={entry.totalSeconds} />
+                    <td className="px-4 text-right font-mono text-sm text-secondary">
+                      {timeLabel(entry.totalSeconds)}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          )}
-        </Card>
-      </main>
-    </div>
+          </div>
+        )}
+      </div>
+    </AppShell>
   );
 }

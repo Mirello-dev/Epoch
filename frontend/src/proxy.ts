@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 const ACCESS_COOKIE = "epoch_access";
-const PROTECTED = ["/dashboard", "/settings"];
+const PROTECTED = ["/dashboard", "/settings", "/leaderboard"];
 
 // Gate the authenticated areas. The presence of the httpOnly access cookie is
 // a cheap first check; the backend still authoritatively validates every call.
@@ -27,5 +27,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/settings/:path*"],
+  matcher: ["/dashboard/:path*", "/settings/:path*", "/leaderboard/:path*"],
 };

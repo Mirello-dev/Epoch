@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { ThemeProvider } from "next-themes";
 import { useState, type ReactNode } from "react";
 import type { AbstractIntlMessages } from "next-intl";
+import { ToastProvider } from "@/components/ui/Toast";
 
 interface ProvidersProps {
   locale: string;
@@ -33,7 +34,7 @@ export default function Providers({ locale, messages, children }: ProvidersProps
     <NextIntlClientProvider locale={locale} messages={messages}>
       <QueryClientProvider client={queryClient}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          {children}
+          <ToastProvider>{children}</ToastProvider>
         </ThemeProvider>
       </QueryClientProvider>
     </NextIntlClientProvider>

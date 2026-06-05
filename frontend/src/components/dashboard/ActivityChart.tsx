@@ -2,9 +2,9 @@
 
 import { useMemo } from "react";
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
-  Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -13,23 +13,14 @@ import {
 import { toMinutes } from "@/lib/format";
 import type { HourlySeriesPoint } from "@/lib/types";
 
-const PALETTE = [
-  "#4f46e5",
-  "#0891b2",
-  "#16a34a",
-  "#d97706",
-  "#dc2626",
-  "#7c3aed",
-  "#db2777",
-  "#0d9488",
-];
-
-interface ChartRow {
-  bucket: string;
-  label: string;
-  [project: string]: number | string;
+function formatMinutes(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
 
+// Single accent line with a filled area showing total activity per time bucket,
+// matching the flat chart aesthetic: square tooltip, monospace muted ticks.
 export default function ActivityChart({
   series,
   daily,
@@ -37,54 +28,67 @@ export default function ActivityChart({
   series: HourlySeriesPoint[];
   daily: boolean;
 }) {
-  const { rows, projects } = useMemo(() => {
-    const projectSet = new Set<string>();
-    const byBucket = new Map<string, ChartRow>();
-
+  const rows = useMemo(() => {
+    const byBucket = new Map<string, number>();
     for (const point of series) {
-      projectSet.add(point.project);
-      const date = new Date(point.bucket);
-      const label = daily
-        ? date.toLocaleDateString(undefined, { month: "short", day: "numeric" })
-        : date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
-
-      const existing = byBucket.get(point.bucket) ?? { bucket: point.bucket, label };
-      existing[point.project] = (Number(existing[point.project] ?? 0)) + toMinutes(point.totalSeconds);
-      byBucket.set(point.bucket, existing);
+      byBucket.set(point.bucket, (byBucket.get(point.bucket) ?? 0) + point.totalSeconds);
     }
-
-    const sorted = [...byBucket.values()].sort((a, b) => a.bucket.localeCompare(b.bucket));
-    return { rows: sorted, projects: [...projectSet] };
+    return [...byBucket.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([bucket, seconds]) => {
+        const date = new Date(bucket);
+        const label = daily
+          ? date.toLocaleDateString(undefined, { month: "short", day: "numeric" })
+          : date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+        return { label, minutes: toMinutes(seconds) };
+      });
   }, [series, daily]);
 
   return (
-    <div className="h-72 w-full">
+    <div className="h-[300px] w-full sm:h-[350px]">
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-          <XAxis dataKey="label" stroke="var(--muted)" fontSize={12} />
-          <YAxis stroke="var(--muted)" fontSize={12} />
-          <Tooltip
-            contentStyle={{
-              background: "var(--card)",
-              border: "1px solid var(--border)",
-              borderRadius: 8,
-              color: "var(--card-foreground)",
-            }}
-            formatter={(value, name) => [`${value}m`, String(name)]}
+        <AreaChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
+          <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.05)" />
+          <XAxis
+            dataKey="label"
+            stroke="var(--text-muted)"
+            tickLine={false}
+            axisLine={false}
+            fontFamily="var(--font-geist-mono)"
+            fontSize={12}
           />
-          {projects.map((project, index) => (
-            <Line
-              key={project}
-              type="monotone"
-              dataKey={project}
-              stroke={PALETTE[index % PALETTE.length]}
-              strokeWidth={2}
-              dot={false}
-              connectNulls
-            />
-          ))}
-        </LineChart>
+          <YAxis
+            stroke="var(--text-muted)"
+            tickLine={false}
+            axisLine={false}
+            width={48}
+            fontFamily="var(--font-geist-mono)"
+            fontSize={12}
+            tickFormatter={(value: number) => formatMinutes(value)}
+          />
+          <Tooltip
+            cursor={{ stroke: "var(--border)" }}
+            contentStyle={{
+              background: "var(--element)",
+              border: "1px solid var(--border)",
+              borderRadius: 0,
+              color: "var(--text)",
+              fontFamily: "var(--font-geist-mono)",
+            }}
+            labelStyle={{ color: "var(--text-secondary)" }}
+            formatter={(value) => [formatMinutes(Number(value)), ""]}
+          />
+          <Area
+            type="linear"
+            dataKey="minutes"
+            stroke="var(--accent)"
+            strokeWidth={3}
+            fill="var(--accent)"
+            fillOpacity={0.12}
+            dot={false}
+            activeDot={{ r: 4 }}
+          />
+        </AreaChart>
       </ResponsiveContainer>
     </div>
   );

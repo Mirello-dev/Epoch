@@ -1,6 +1,7 @@
 "use client";
 
 import { useTheme } from "next-themes";
+import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export default function ThemeToggle() {
@@ -21,9 +22,9 @@ export default function ThemeToggle() {
       type="button"
       aria-label="Toggle theme"
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="inline-flex size-11 items-center justify-center rounded-lg border border-border bg-card text-card-foreground transition hover:bg-accent"
+      className="flex size-9 items-center justify-center border border-border text-secondary transition-colors hover:text-fg"
     >
-      {mounted ? (isDark ? "☾" : "☀") : ""}
+      {mounted ? isDark ? <Sun size={16} /> : <Moon size={16} /> : <span className="size-4" />}
     </button>
   );
 }

@@ -29,10 +29,16 @@
     "resend": "Code erneut senden",
     "resendIn": "Erneut senden in {seconds}s",
     "passwordsDoNotMatch": "Passwörter stimmen nicht überein",
-    "logout": "Abmelden"
+    "logout": "Abmelden",
+    "cancel": "Abbrechen",
+    "loginDescription": "Bitte melde dich an oder",
+    "registerLink": "Registrieren",
+    "signupDescription": "Erstelle ein neues Konto oder",
+    "loginLink": "Anmelden"
   },
   "dashboard": {
     "title": "Dashboard",
+    "details": "Details",
     "totalTime": "Gesamtzeit",
     "topProject": "Top-Projekt",
     "topLanguage": "Top-Sprache",
@@ -61,9 +67,16 @@
       "export": "Export"
     },
     "account": {
+      "title": "Kontoinformationen",
+      "userId": "Benutzer-ID",
+      "email": "E-Mail",
+      "leaderboard": "Auf Bestenliste anzeigen",
+      "yes": "ja",
+      "no": "nein",
       "changePassword": "Passwort ändern",
       "changePasswordSubmit": "Passwort aktualisieren",
       "passwordChanged": "Passwort aktualisiert",
+      "dangerZone": "Gefahrenzone",
       "deleteAccount": "Konto löschen",
       "deleteWarning": "Dies löscht dein Konto und alle erfassten Daten unwiderruflich.",
       "deleteConfirmTitle": "Kontolöschung bestätigen",
@@ -112,10 +125,18 @@
     "title": "Bestenliste",
     "subtitle": "Gesamte Programmierzeit aller teilnehmenden Nutzer",
     "rank": "Rang",
-    "user": "Nutzer",
+    "user": "Benutzer-ID",
     "totalTime": "Gesamtzeit",
     "you": "Du",
     "empty": "Es ist noch niemand auf der Bestenliste"
+  },
+  "leaderboardSetup": {
+    "title": "Möchtest du an der öffentlichen Bestenliste teilnehmen?",
+    "description": "Deine gesamte Programmierzeit wird anonym angezeigt. Du kannst dies jederzeit in den Einstellungen ändern.",
+    "yes": "Ja",
+    "no": "Nein",
+    "saved": "Bestenlisten-Einstellung gespeichert",
+    "failed": "Einstellung konnte nicht gespeichert werden"
   },
   "common": {
     "loading": "Wird geladen...",

@@ -26,6 +26,9 @@ export default getRequestConfig(async () => {
   const locale = await resolveLocale();
   return {
     locale,
+    // Fixed time zone so server and client render identical markup for any
+    // locale-formatted values, avoiding hydration mismatches.
+    timeZone: "UTC",
     messages: (await import(`../../messages/${locale}.json`)).default,
   };
 });

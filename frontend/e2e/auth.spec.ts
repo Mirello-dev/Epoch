@@ -17,7 +17,8 @@ test.describe("authentication", () => {
     }
 
     await expect(page).toHaveURL(/\/dashboard/);
-    await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+    // Total time from the mocked stats is shown in the bottom bar.
+    await expect(page.getByText("2h 0m").first()).toBeVisible();
   });
 
   test("login with an unverified account redirects to the code input", async ({ page }) => {
@@ -36,6 +37,12 @@ test.describe("authentication", () => {
   test("unauthenticated access to dashboard redirects to login", async ({ page }) => {
     await mockApi(page);
     await page.goto("/dashboard");
+    await expect(page).toHaveURL(/\/login/);
+  });
+
+  test("unauthenticated access to leaderboard redirects to login", async ({ page }) => {
+    await mockApi(page);
+    await page.goto("/leaderboard");
     await expect(page).toHaveURL(/\/login/);
   });
 });

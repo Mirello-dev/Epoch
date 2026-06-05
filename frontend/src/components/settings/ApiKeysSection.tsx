@@ -5,20 +5,20 @@ import { useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createApiKey, fetchApiKeys, revokeApiKey } from "@/lib/keys";
 import type { CreatedApiKey } from "@/lib/types";
-import { Card } from "@/components/ui/Card";
+import { useToast } from "@/components/ui/Toast";
+import SettingsSection, { FieldLabel } from "./SettingsSection";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import { FieldLabel } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
 
 function formatDate(value: string | null, fallback: string): string {
-  if (!value) return fallback;
-  return new Date(value).toLocaleDateString();
+  return value ? new Date(value).toLocaleDateString() : fallback;
 }
 
-export default function ApiKeysTab() {
+export default function ApiKeysSection() {
   const t = useTranslations("settings.apiKeys");
   const queryClient = useQueryClient();
+  const toast = useToast();
 
   const { data: keys = [] } = useQuery({ queryKey: ["apiKeys"], queryFn: fetchApiKeys });
 
@@ -48,44 +48,38 @@ export default function ApiKeysTab() {
     if (!created) return;
     await navigator.clipboard.writeText(created.key);
     setCopied(true);
+    toast.success(t("copied"));
   }
 
   return (
-    <Card>
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-base font-semibold text-foreground">{t("title")}</h2>
-        <Button onClick={() => setCreateOpen(true)}>{t("new")}</Button>
+    <SettingsSection title={t("title")}>
+      <div>
+        <Button text={t("new")} keyName="n" onClick={() => setCreateOpen(true)} />
       </div>
 
       {keys.length === 0 ? (
-        <p className="text-sm text-muted">{t("empty")}</p>
+        <p className="italic text-secondary">{t("empty")}</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="border-b border-border text-left text-muted">
+              <tr className="border-b border-border text-left text-secondary">
                 <th className="py-2 pr-4 font-medium">{t("name")}</th>
                 <th className="py-2 pr-4 font-medium">{t("created")}</th>
                 <th className="py-2 pr-4 font-medium">{t("expires")}</th>
                 <th className="py-2 pr-4 font-medium">{t("lastUsed")}</th>
-                <th className="py-2 font-medium" />
+                <th className="py-2" />
               </tr>
             </thead>
             <tbody>
               {keys.map((key) => (
-                <tr key={key.id} className="border-b border-border last:border-0">
-                  <td className="py-3 pr-4 text-foreground">{key.name}</td>
-                  <td className="py-3 pr-4 text-muted">{formatDate(key.createdAt, "")}</td>
-                  <td className="py-3 pr-4 text-muted">{formatDate(key.expiresAt, t("noExpiry"))}</td>
-                  <td className="py-3 pr-4 text-muted">{formatDate(key.lastUsedAt, t("never"))}</td>
+                <tr key={key.id} className="border-b border-border">
+                  <td className="py-3 pr-4 text-fg">{key.name}</td>
+                  <td className="py-3 pr-4 font-mono text-muted">{formatDate(key.createdAt, "")}</td>
+                  <td className="py-3 pr-4 font-mono text-muted">{formatDate(key.expiresAt, t("noExpiry"))}</td>
+                  <td className="py-3 pr-4 font-mono text-muted">{formatDate(key.lastUsedAt, t("never"))}</td>
                   <td className="py-3 text-right">
-                    <Button
-                      variant="ghost"
-                      onClick={() => revokeMutation.mutate(key.id)}
-                      className="text-danger"
-                    >
-                      {t("revoke")}
-                    </Button>
+                    <Button text={t("revoke")} red onClick={() => revokeMutation.mutate(key.id)} />
                   </td>
                 </tr>
               ))}
@@ -100,7 +94,7 @@ export default function ApiKeysTab() {
             e.preventDefault();
             createMutation.mutate();
           }}
-          className="space-y-4"
+          className="flex flex-col gap-4"
         >
           <div>
             <FieldLabel htmlFor="key-name">{t("name")}</FieldLabel>
@@ -121,9 +115,7 @@ export default function ApiKeysTab() {
               onChange={(e) => setExpiry(e.target.value)}
             />
           </div>
-          <Button type="submit" className="w-full" disabled={createMutation.isPending}>
-            {t("create")}
-          </Button>
+          <Button type="submit" text={t("create")} keyName="enter" disabled={createMutation.isPending} />
         </form>
       </Dialog>
 
@@ -136,30 +128,25 @@ export default function ApiKeysTab() {
           }
         }}
         title={t("createdTitle")}
+        description={t("createdWarning")}
       >
-        <div className="space-y-4">
-          <p className="text-sm text-danger">{t("createdWarning")}</p>
-          <code
-            data-testid="api-key-value"
-            className="block break-all rounded-lg border border-border bg-accent px-3 py-2 text-sm text-foreground"
-          >
-            {created?.key}
-          </code>
-          <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={copyKey}>
-              {copied ? t("copied") : t("copy")}
-            </Button>
-            <Button
-              onClick={() => {
-                setCreated(null);
-                setCopied(false);
-              }}
-            >
-              {t("close")}
-            </Button>
-          </div>
+        <code
+          data-testid="api-key-value"
+          className="block break-all border border-border bg-element px-3 py-2 font-mono text-sm text-fg"
+        >
+          {created?.key}
+        </code>
+        <div className="flex justify-end gap-6">
+          <Button text={copied ? t("copied") : t("copy")} keyName="c" onClick={copyKey} />
+          <Button
+            text={t("close")}
+            onClick={() => {
+              setCreated(null);
+              setCopied(false);
+            }}
+          />
         </div>
       </Dialog>
-    </Card>
+    </SettingsSection>
   );
 }

@@ -29,10 +29,16 @@
     "resend": "Resend code",
     "resendIn": "Resend in {seconds}s",
     "passwordsDoNotMatch": "Passwords do not match",
-    "logout": "Log out"
+    "logout": "Log out",
+    "cancel": "Cancel",
+    "loginDescription": "Please sign in to your account or",
+    "registerLink": "Register",
+    "signupDescription": "Create a new account or",
+    "loginLink": "Login"
   },
   "dashboard": {
     "title": "Dashboard",
+    "details": "Details",
     "totalTime": "Total time",
     "topProject": "Top project",
     "topLanguage": "Top language",
@@ -61,9 +67,16 @@
       "export": "Export"
     },
     "account": {
+      "title": "Account Information",
+      "userId": "User ID",
+      "email": "Email",
+      "leaderboard": "Show up on Leaderboard",
+      "yes": "yes",
+      "no": "no",
       "changePassword": "Change password",
       "changePasswordSubmit": "Update password",
       "passwordChanged": "Password updated",
+      "dangerZone": "Danger Zone",
       "deleteAccount": "Delete account",
       "deleteWarning": "This permanently deletes your account and all tracked data.",
       "deleteConfirmTitle": "Confirm account deletion",
@@ -112,10 +125,18 @@
     "title": "Leaderboard",
     "subtitle": "Total coding time across all opted-in users",
     "rank": "Rank",
-    "user": "User",
-    "totalTime": "Total time",
+    "user": "User ID",
+    "totalTime": "Total Time",
     "you": "You",
     "empty": "No one is on the leaderboard yet"
+  },
+  "leaderboardSetup": {
+    "title": "Do you want to participate in the public Leaderboard?",
+    "description": "Your total coding time will be shown anonymously. You can change this anytime in settings.",
+    "yes": "Yes",
+    "no": "No",
+    "saved": "Leaderboard preference saved",
+    "failed": "Could not save your preference"
   },
   "common": {
     "loading": "Loading...",

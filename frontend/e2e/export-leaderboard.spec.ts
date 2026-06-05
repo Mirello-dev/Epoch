@@ -9,7 +9,6 @@ test.describe("export", () => {
 
   test("export as JSON triggers a download", async ({ page }) => {
     await page.goto("/settings");
-    await page.getByRole("tab", { name: "Export" }).click();
 
     const downloadPromise = page.waitForEvent("download");
     await page.getByRole("button", { name: "Export as JSON" }).click();
@@ -19,7 +18,6 @@ test.describe("export", () => {
 
   test("export as CSV triggers a download", async ({ page }) => {
     await page.goto("/settings");
-    await page.getByRole("tab", { name: "Export" }).click();
 
     const downloadPromise = page.waitForEvent("download");
     await page.getByRole("button", { name: "Export as CSV" }).click();

@@ -9,11 +9,10 @@ test.describe("api keys", () => {
 
   test("create key shows it once and hides it after closing", async ({ page }) => {
     await page.goto("/settings");
-    await page.getByRole("tab", { name: "API Keys" }).click();
     await page.getByRole("button", { name: "New API Key" }).click();
 
     await page.getByPlaceholder(/My laptop/i).fill("CI key");
-    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await page.getByRole("button", { name: "Create" }).click();
 
     const keyValue = page.getByTestId("api-key-value");
     await expect(keyValue).toBeVisible();
@@ -26,10 +25,9 @@ test.describe("api keys", () => {
 
   test("revoke removes the key from the table", async ({ page }) => {
     await page.goto("/settings");
-    await page.getByRole("tab", { name: "API Keys" }).click();
     await page.getByRole("button", { name: "New API Key" }).click();
     await page.getByPlaceholder(/My laptop/i).fill("CI key");
-    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await page.getByRole("button", { name: "Create" }).click();
     await page.getByRole("button", { name: "Close" }).click();
 
     await expect(page.getByText("test-key")).toBeVisible();
