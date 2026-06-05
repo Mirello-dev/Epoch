@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
 interface AppShellProps {
   children: ReactNode;
@@ -18,6 +19,7 @@ export default function AppShell({ children, bottomBar }: AppShellProps) {
       <Navbar />
       <main className="flex-1 pt-4 sm:pt-6">{children}</main>
       {bottomBar}
+      <Footer />
     </div>
   );
 }

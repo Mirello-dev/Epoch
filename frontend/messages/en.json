@@ -138,6 +138,15 @@
     "saved": "Leaderboard preference saved",
     "failed": "Could not save your preference"
   },
+  "footer": {
+    "rights": "© Epoch",
+    "privacy": "Privacy",
+    "terms": "Terms"
+  },
+  "legal": {
+    "updated": "Last updated",
+    "back": "Back to app"
+  },
   "common": {
     "loading": "Loading...",
     "save": "Save",
