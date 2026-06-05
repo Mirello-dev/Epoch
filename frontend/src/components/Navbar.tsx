@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -30,8 +31,8 @@ export default function Navbar() {
 
   return (
     <nav className="flex items-center justify-between gap-4">
-      <Link href="/dashboard" className="font-mono text-base font-semibold tracking-tight text-fg">
-        epoch
+      <Link href="/dashboard" aria-label="Epoch" className="shrink-0">
+        <Image src="/epoch-logo.svg" alt="Epoch" width={28} height={28} priority className="rounded-md" />
       </Link>
       <div className="flex items-center gap-4 sm:gap-6">
         {links.map((link) => {

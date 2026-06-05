@@ -15,7 +15,7 @@ export default function AuthCard({ description, children }: AuthCardProps) {
         <ThemeToggle />
       </div>
       <div className="flex flex-col items-center gap-2 text-center">
-        <h1 className="font-mono text-3xl font-semibold tracking-tight text-fg">epoch</h1>
+        <h1 className="font-display text-4xl font-semibold tracking-tight text-fg">Epoch</h1>
         <p className="max-w-xs text-sm text-secondary">{description}</p>
       </div>
       <div className="flex w-full max-w-sm flex-col gap-6">{children}</div>
