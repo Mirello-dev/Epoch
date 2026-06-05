@@ -6,6 +6,7 @@ using Epoch.Infrastructure.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
+using Mjml.Net;
 
 namespace Epoch.Infrastructure;
 
@@ -24,6 +25,7 @@ public static class DependencyInjection
         services.Configure<SmtpOptions>(configuration.GetSection(SmtpOptions.SectionName));
 
         services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<IMjmlRenderer>(new MjmlRenderer());
         services.AddSingleton<RsaKeyProvider>();
         services.AddSingleton<IPasswordHasher, BCryptPasswordHasher>();
         services.AddSingleton<IJwtTokenService, JwtTokenService>();
