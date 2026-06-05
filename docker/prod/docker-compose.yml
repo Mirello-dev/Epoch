@@ -41,8 +41,7 @@ services:
       dockerfile: Dockerfile
       args:
         NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL}
-    environment:
-      API_INTERNAL_URL: http://api:5000
+        API_INTERNAL_URL: http://api:5000
     ports:
       - "${PORT:-3000}:3000"
     depends_on:
