@@ -1,7 +1,8 @@
-using System.Net;
-using System.Net.Mail;
+using MailKit.Net.Smtp;
+using MailKit.Security;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using MimeKit;
 
 namespace Epoch.Infrastructure.Email;
 
@@ -24,19 +25,19 @@ public class SmtpEmailSender(IOptions<SmtpOptions> options, ILogger<SmtpEmailSen
             return;
         }
 
-        using var message = new MailMessage(_options.From, toEmail)
+        var message = new MimeMessage();
+        message.From.Add(MailboxAddress.Parse(_options.From));
+        message.To.Add(MailboxAddress.Parse(toEmail));
+        message.Subject = "Your Epoch verification code";
+        message.Body = new TextPart("plain")
         {
-            Subject = "Your Epoch verification code",
-            Body = $"Your verification code is {code}. It expires in 15 minutes.",
-            IsBodyHtml = false
+            Text = $"Your verification code is {code}. It expires in 15 minutes."
         };
 
-        using var client = new SmtpClient(_options.Host, _options.Port)
-        {
-            EnableSsl = true,
-            Credentials = new NetworkCredential(_options.User, _options.Password)
-        };
-
-        await client.SendMailAsync(message, ct);
+        using var client = new SmtpClient();
+        await client.ConnectAsync(_options.Host, _options.Port, SecureSocketOptions.Auto, ct);
+        await client.AuthenticateAsync(_options.User, _options.Password, ct);
+        await client.SendAsync(message, ct);
+        await client.DisconnectAsync(true, ct);
     }
 }
