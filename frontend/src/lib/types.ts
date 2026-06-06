@@ -15,6 +15,7 @@ export interface AuthUser {
   showOnLeaderboard: boolean;
   preferredLanguage: string;
   preferredTheme: string;
+  timeZone: string;
 }
 
 export interface LoginResponse {

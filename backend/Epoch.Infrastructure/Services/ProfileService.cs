@@ -27,10 +27,15 @@ public class ProfileService(EpochDbContext db)
             user.PreferredTheme = request.PreferredTheme;
         }
 
+        if (request.TimeZone is not null)
+        {
+            user.TimeZone = request.TimeZone;
+        }
+
         await db.SaveChangesAsync(ct);
 
         return new AuthUserResponse(
             user.Id, user.Email, user.EmailVerified,
-            user.ShowOnLeaderboard, user.PreferredLanguage, user.PreferredTheme);
+            user.ShowOnLeaderboard, user.PreferredLanguage, user.PreferredTheme, user.TimeZone);
     }
 }

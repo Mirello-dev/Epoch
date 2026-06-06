@@ -19,7 +19,8 @@ public record CreatedApiKeyResponse(
 public record UpdateProfileRequest(
     bool? ShowOnLeaderboard,
     string? PreferredLanguage,
-    string? PreferredTheme);
+    string? PreferredTheme,
+    string? TimeZone = null);
 
 public record DeleteAccountRequest(string Password);
 

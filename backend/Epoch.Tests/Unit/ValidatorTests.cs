@@ -94,6 +94,17 @@ public class ValidatorTests
         Assert.Equal(expected, result.IsValid);
     }
 
+    [Theory]
+    [InlineData("Europe/Berlin", true)]
+    [InlineData("America/New_York", true)]
+    [InlineData("Mars/Phobos", false)]
+    public void UpdateProfile_validates_timezone(string tz, bool expected)
+    {
+        var result = new UpdateProfileRequestValidator()
+            .Validate(new UpdateProfileRequest(null, null, null, tz));
+        Assert.Equal(expected, result.IsValid);
+    }
+
     [Fact]
     public void UpdateProfile_requires_at_least_one_field()
     {

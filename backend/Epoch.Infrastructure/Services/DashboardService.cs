@@ -11,14 +11,16 @@ public class DashboardService(EpochDbContext db, TimeProvider clock)
 {
     public async Task<DashboardStatsResponse> GetStatsAsync(Guid userId, string range, CancellationToken ct)
     {
-        var resolved = DashboardRange.Resolve(range, clock.GetUtcNow())
+        var timeZoneId = await db.Users
+            .Where(u => u.Id == userId)
+            .Select(u => u.TimeZone)
+            .FirstOrDefaultAsync(ct);
+
+        var resolved = DashboardRange.Resolve(range, clock.GetUtcNow(), TimeZones.Resolve(timeZoneId))
             ?? throw AppException.Validation("Unknown range.");
 
-        var startDate = DateOnly.FromDateTime(resolved.Start.UtcDateTime);
-        var endDate = DateOnly.FromDateTime(resolved.End.UtcDateTime);
-
         var rows = await db.DailyStats
-            .Where(s => s.UserId == userId && s.Date >= startDate && s.Date < endDate)
+            .Where(s => s.UserId == userId && s.Date >= resolved.StartDate && s.Date < resolved.EndDate)
             .ToListAsync(ct);
 
         var total = rows.Sum(r => r.TotalSeconds);

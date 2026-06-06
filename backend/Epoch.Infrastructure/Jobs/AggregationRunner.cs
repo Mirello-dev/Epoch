@@ -1,4 +1,5 @@
 using Epoch.Core.Aggregation;
+using Epoch.Core.Common;
 using Epoch.Core.Entities;
 using Epoch.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -41,8 +42,9 @@ public static class AggregationRunner
         // Durations are derived from the gap to each user's preceding heartbeat.
         // Seed that predecessor from the rows already processed (at or before the
         // watermark) so an interval spanning two aggregation runs is not lost.
+        var userIds = batch.Select(h => h.UserId).Distinct().ToList();
         var previousByUser = new Dictionary<Guid, Heartbeat>();
-        foreach (var userId in batch.Select(h => h.UserId).Distinct())
+        foreach (var userId in userIds)
         {
             var previous = await db.Heartbeats
                 .Where(h => h.UserId == userId && h.Timestamp <= watermark)
@@ -55,7 +57,14 @@ public static class AggregationRunner
             }
         }
 
-        var result = AggregationCalculator.Compute(batch, previousByUser);
+        // Buckets are attributed to each user's local calendar day/hour, so the
+        // aggregator needs every contributing user's configured timezone.
+        var timeZonesByUser = await db.Users
+            .Where(u => userIds.Contains(u.Id))
+            .Select(u => new { u.Id, u.TimeZone })
+            .ToDictionaryAsync(u => u.Id, u => TimeZones.Resolve(u.TimeZone), ct);
+
+        var result = AggregationCalculator.Compute(batch, previousByUser, timeZonesByUser);
 
         await UpsertDailyAsync(db, result, ct);
         await UpsertHourlyAsync(db, result, ct);

@@ -56,13 +56,14 @@ public class ApiKeyAndAccountTests(DatabaseFixture fixture) : IntegrationTestBas
         await RegisterVerifiedUserAsync(authed);
 
         var patch = await authed.PatchAsJsonAsync("/api/settings/profile",
-            new UpdateProfileRequest(false, "de", "dark"), Json);
+            new UpdateProfileRequest(false, "de", "dark", "Europe/Berlin"), Json);
         Assert.Equal(HttpStatusCode.OK, patch.StatusCode);
 
         var env = await ReadEnvelopeAsync<AuthUserResponse>(patch);
         Assert.False(env!.Data!.ShowOnLeaderboard);
         Assert.Equal("de", env.Data.PreferredLanguage);
         Assert.Equal("dark", env.Data.PreferredTheme);
+        Assert.Equal("Europe/Berlin", env.Data.TimeZone);
     }
 
     [Fact]

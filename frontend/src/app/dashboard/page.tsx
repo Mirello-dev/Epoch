@@ -7,6 +7,8 @@ import { fetchDashboardStats } from "@/lib/keys";
 import { splitDuration } from "@/lib/format";
 import type { DashboardRange } from "@/lib/types";
 import { useKeybind } from "@/hooks/useKeybind";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useTimezoneSync } from "@/hooks/useTimezoneSync";
 import AppShell from "@/components/AppShell";
 import LeaderboardSetup from "@/components/LeaderboardSetup";
 import StatSection from "@/components/dashboard/StatSection";
@@ -25,6 +27,9 @@ export default function DashboardPage() {
   const t = useTranslations("dashboard");
   const tCommon = useTranslations("common");
   const [range, setRange] = useState<DashboardRange>("today");
+
+  useTimezoneSync();
+  const { data: user } = useCurrentUser();
 
   const { data } = useQuery({
     queryKey: ["dashboard", range],
@@ -70,7 +75,7 @@ export default function DashboardPage() {
 
         <div className="border border-border p-4">
           {data && data.series.length > 0 ? (
-            <ActivityChart series={data.series} daily={daily} />
+            <ActivityChart series={data.series} daily={daily} timeZone={user?.timeZone} />
           ) : (
             <p className="py-16 text-center italic text-secondary">{t("noData")}</p>
           )}

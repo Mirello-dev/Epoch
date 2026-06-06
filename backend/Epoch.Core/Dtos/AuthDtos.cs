@@ -16,7 +16,8 @@ public record AuthUserResponse(
     bool EmailVerified,
     bool ShowOnLeaderboard,
     string PreferredLanguage,
-    string PreferredTheme);
+    string PreferredTheme,
+    string TimeZone);
 
 public record SignupResponse(string Email, bool EmailVerified);
 

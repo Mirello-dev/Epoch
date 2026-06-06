@@ -347,6 +347,14 @@ namespace Epoch.Infrastructure.Migrations
                         .HasDefaultValue(true)
                         .HasColumnName("show_on_leaderboard");
 
+                    b.Property<string>("TimeZone")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasDefaultValue("UTC")
+                        .HasColumnName("time_zone");
+
                     b.Property<string>("VerificationCode")
                         .HasMaxLength(6)
                         .HasColumnType("character varying(6)")

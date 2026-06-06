@@ -44,10 +44,18 @@ public static class AggregationCalculator
     /// intervals that straddle two aggregation runs are still measured. May be
     /// null on a cold start.
     /// </param>
+    /// <param name="timeZonesByUser">
+    /// The IANA timezone per user. A gap is attributed to the calendar day and
+    /// hour of the user's <i>local</i> wall clock, so "today" and daily totals
+    /// line up with the user's day rather than UTC. Hourly buckets are stored as
+    /// the UTC instant of the local hour start. Users not present (or a null map)
+    /// fall back to UTC.
+    /// </param>
     /// <param name="timeoutSeconds">Session timeout; see <see cref="SessionTimeoutSeconds"/>.</param>
     public static AggregationResult Compute(
         IEnumerable<Heartbeat> heartbeats,
         IReadOnlyDictionary<Guid, Heartbeat>? previousByUser = null,
+        IReadOnlyDictionary<Guid, TimeZoneInfo>? timeZonesByUser = null,
         int timeoutSeconds = SessionTimeoutSeconds)
     {
         var daily = new Dictionary<DailyBucketKey, long>();
@@ -55,6 +63,10 @@ public static class AggregationCalculator
 
         foreach (var group in heartbeats.GroupBy(h => h.UserId))
         {
+            var tz = timeZonesByUser is not null && timeZonesByUser.TryGetValue(group.Key, out var resolved)
+                ? resolved
+                : TimeZoneInfo.Utc;
+
             Heartbeat? prev = null;
             if (previousByUser is not null && previousByUser.TryGetValue(group.Key, out var seed))
             {
@@ -69,9 +81,10 @@ public static class AggregationCalculator
                     if (gapSeconds > 0 && gapSeconds <= timeoutSeconds)
                     {
                         var seconds = (long)gapSeconds;
-                        var utc = prev.Timestamp.ToUniversalTime();
-                        var date = DateOnly.FromDateTime(utc.UtcDateTime);
-                        var hour = new DateTimeOffset(utc.Year, utc.Month, utc.Day, utc.Hour, 0, 0, TimeSpan.Zero);
+                        var local = TimeZoneInfo.ConvertTime(prev.Timestamp, tz);
+                        var date = DateOnly.FromDateTime(local.DateTime);
+                        var hour = new DateTimeOffset(local.Year, local.Month, local.Day, local.Hour, 0, 0, local.Offset)
+                            .ToUniversalTime();
 
                         var dKey = new DailyBucketKey(prev.UserId, date, prev.Project, prev.Language, prev.Ide, prev.Os);
                         daily[dKey] = daily.GetValueOrDefault(dKey) + seconds;

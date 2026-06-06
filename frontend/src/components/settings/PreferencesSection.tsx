@@ -40,7 +40,11 @@ function PreferencesForm({ user }: { user: AuthUser }) {
 
   const [language, setLanguage] = useState(locale);
   const [showOnLeaderboard, setShowOnLeaderboard] = useState(user.showOnLeaderboard);
+  const [timeZone, setTimeZone] = useState(user.timeZone);
   const [mounted, setMounted] = useState(false);
+
+  // The full IANA list straight from the browser; no need to ship our own.
+  const timeZones = Intl.supportedValuesOf("timeZone");
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read next-themes value only after hydration
@@ -65,6 +69,11 @@ function PreferencesForm({ user }: { user: AuthUser }) {
     await persist({ showOnLeaderboard: value });
   }
 
+  async function handleTimeZone(value: string) {
+    setTimeZone(value);
+    await persist({ timeZone: value });
+  }
+
   // Before hydration next-themes' value is unknown; fall back to the stored one.
   const themeValue = mounted ? theme ?? user.preferredTheme : user.preferredTheme;
 
@@ -84,6 +93,17 @@ function PreferencesForm({ user }: { user: AuthUser }) {
           <option value="light">{t("themeLight")}</option>
           <option value="dark">{t("themeDark")}</option>
           <option value="system">{t("themeSystem")}</option>
+        </select>
+      </div>
+
+      <div>
+        <FieldLabel htmlFor="timezone">{t("timezone")}</FieldLabel>
+        <select id="timezone" className={SELECT_CLASS} value={timeZone} onChange={(e) => handleTimeZone(e.target.value)}>
+          {timeZones.map((tz) => (
+            <option key={tz} value={tz}>
+              {tz}
+            </option>
+          ))}
         </select>
       </div>
 

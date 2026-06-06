@@ -7,6 +7,7 @@ export const TEST_USER = {
   showOnLeaderboard: true,
   preferredLanguage: "en",
   preferredTheme: "light",
+  timeZone: "UTC",
 };
 
 export const STATS_TODAY = {

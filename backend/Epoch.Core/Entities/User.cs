@@ -12,6 +12,7 @@ public class User
     public bool ShowOnLeaderboard { get; set; } = true;
     public string PreferredLanguage { get; set; } = "en";
     public string PreferredTheme { get; set; } = "system";
+    public string TimeZone { get; set; } = "UTC";
 
     public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
     public ICollection<ApiKey> ApiKeys { get; set; } = new List<ApiKey>();

@@ -18,4 +18,5 @@ public static class FieldLimits
     public const int File = 500;
     public const int Language2Letter = 5;
     public const int Theme = 20;
+    public const int TimeZone = 64;
 }

@@ -103,6 +103,44 @@ public class AggregationTests
     }
 
     [Fact]
+    public void Compute_buckets_by_the_users_local_timezone()
+    {
+        var user = Guid.NewGuid();
+        var tzPlus2 = TimeZoneInfo.CreateCustomTimeZone("t+2", TimeSpan.FromHours(2), "t+2", "t+2");
+        // 22:30 UTC is 00:30 the next day at +02:00, so the gap belongs to Jan 3
+        // locally even though it is still Jan 2 in UTC.
+        var t = new DateTimeOffset(2026, 1, 2, 22, 30, 0, TimeSpan.Zero);
+
+        var result = AggregationCalculator.Compute(
+            new[]
+            {
+                Hb(user, t, "p", "l", "i", "o", 0),
+                Hb(user, t.AddSeconds(60), "p", "l", "i", "o", 0)
+            },
+            timeZonesByUser: new Dictionary<Guid, TimeZoneInfo> { [user] = tzPlus2 });
+
+        Assert.Contains(result.Daily.Keys, k => k.Date == new DateOnly(2026, 1, 3));
+        // The hourly bucket is the UTC instant of the local hour start: 00:00 at
+        // +02:00 is 22:00 UTC.
+        Assert.Contains(result.Hourly.Keys, k => k.Hour == new DateTimeOffset(2026, 1, 2, 22, 0, 0, TimeSpan.Zero));
+    }
+
+    [Fact]
+    public void DashboardRange_today_uses_the_users_local_day()
+    {
+        var tzMinus5 = TimeZoneInfo.CreateCustomTimeZone("t-5", TimeSpan.FromHours(-5), "t-5", "t-5");
+        // 02:00 UTC on Jan 2 is still 21:00 on Jan 1 at -05:00, so "today" is Jan 1.
+        var now = new DateTimeOffset(2026, 1, 2, 2, 0, 0, TimeSpan.Zero);
+
+        var resolved = DashboardRange.Resolve("today", now, tzMinus5)!;
+
+        Assert.Equal(new DateOnly(2026, 1, 1), resolved.StartDate);
+        Assert.Equal(new DateOnly(2026, 1, 2), resolved.EndDate);
+        // Local midnight Jan 1 at -05:00 is 05:00 UTC.
+        Assert.Equal(new DateTimeOffset(2026, 1, 1, 5, 0, 0, TimeSpan.Zero), resolved.Start);
+    }
+
+    [Fact]
     public void Single_heartbeat_yields_no_time()
     {
         var user = Guid.NewGuid();
@@ -140,7 +178,7 @@ public class AggregationTests
     public void DashboardRange_today_is_hourly_and_one_day_wide()
     {
         var now = new DateTimeOffset(2026, 1, 2, 15, 0, 0, TimeSpan.Zero);
-        var resolved = DashboardRange.Resolve("today", now)!;
+        var resolved = DashboardRange.Resolve("today", now, TimeZoneInfo.Utc)!;
 
         Assert.Equal(RangeGranularity.Hourly, resolved.Granularity);
         Assert.Equal(TimeSpan.FromDays(1), resolved.End - resolved.Start);
@@ -150,7 +188,7 @@ public class AggregationTests
     public void DashboardRange_7d_is_daily_and_seven_days_wide()
     {
         var now = new DateTimeOffset(2026, 1, 10, 0, 0, 0, TimeSpan.Zero);
-        var resolved = DashboardRange.Resolve("7d", now)!;
+        var resolved = DashboardRange.Resolve("7d", now, TimeZoneInfo.Utc)!;
 
         Assert.Equal(RangeGranularity.Daily, resolved.Granularity);
         Assert.Equal(TimeSpan.FromDays(7), resolved.End - resolved.Start);

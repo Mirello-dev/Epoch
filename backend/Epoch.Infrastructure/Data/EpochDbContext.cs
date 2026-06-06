@@ -28,6 +28,7 @@ public class EpochDbContext(DbContextOptions<EpochDbContext> options) : DbContex
             e.Property(x => x.VerificationCode).HasMaxLength(FieldLimits.VerificationCode);
             e.Property(x => x.PreferredLanguage).HasMaxLength(FieldLimits.Language2Letter).HasDefaultValue("en");
             e.Property(x => x.PreferredTheme).HasMaxLength(FieldLimits.Theme).HasDefaultValue("system");
+            e.Property(x => x.TimeZone).HasMaxLength(FieldLimits.TimeZone).HasDefaultValue("UTC");
             e.Property(x => x.ShowOnLeaderboard).HasDefaultValue(true);
         });
 

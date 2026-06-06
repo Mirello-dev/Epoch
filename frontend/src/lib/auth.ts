@@ -36,6 +36,7 @@ export function updateProfile(body: {
   showOnLeaderboard?: boolean;
   preferredLanguage?: string;
   preferredTheme?: string;
+  timeZone?: string;
 }): Promise<AuthUser> {
   return apiFetch<AuthUser>("/settings/profile", { method: "PATCH", body });
 }

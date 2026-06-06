@@ -112,6 +112,7 @@
       "themeDark": "Dark",
       "themeSystem": "System",
       "leaderboardVisibility": "Show me on the public leaderboard",
+      "timezone": "Timezone",
       "saved": "Preferences saved"
     },
     "export": {

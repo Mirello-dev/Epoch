@@ -33,10 +33,15 @@ public class UpdateProfileRequestValidator : AbstractValidator<UpdateProfileRequ
             .Must(t => t is null || AllowedThemes.Contains(t))
             .WithMessage("Unsupported theme.");
 
+        RuleFor(x => x.TimeZone)
+            .Must(tz => tz is null || (tz.Length <= FieldLimits.TimeZone && TimeZones.IsValid(tz)))
+            .WithMessage("Unknown timezone.");
+
         RuleFor(x => x)
             .Must(x => x.ShowOnLeaderboard is not null
                        || x.PreferredLanguage is not null
-                       || x.PreferredTheme is not null)
+                       || x.PreferredTheme is not null
+                       || x.TimeZone is not null)
             .WithMessage("At least one field must be provided.");
     }
 }

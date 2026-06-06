@@ -24,9 +24,11 @@ function formatMinutes(minutes: number): string {
 export default function ActivityChart({
   series,
   daily,
+  timeZone,
 }: {
   series: HourlySeriesPoint[];
   daily: boolean;
+  timeZone?: string;
 }) {
   const rows = useMemo(() => {
     const byBucket = new Map<string, number>();
@@ -37,12 +39,15 @@ export default function ActivityChart({
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([bucket, seconds]) => {
         const date = new Date(bucket);
+        // Hourly buckets are instants shown in the user's timezone; daily buckets
+        // already carry the local calendar date, so render them in UTC to avoid
+        // shifting the date across a day boundary.
         const label = daily
-          ? date.toLocaleDateString(undefined, { month: "short", day: "numeric" })
-          : date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+          ? date.toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" })
+          : date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", timeZone });
         return { label, minutes: toMinutes(seconds) };
       });
-  }, [series, daily]);
+  }, [series, daily, timeZone]);
 
   return (
     <div className="h-[300px] w-full sm:h-[350px]">

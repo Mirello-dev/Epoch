@@ -118,5 +118,5 @@ public static class AuthEndpoints
 
     private static AuthUserResponse ToUserResponse(User user) => new(
         user.Id, user.Email, user.EmailVerified,
-        user.ShowOnLeaderboard, user.PreferredLanguage, user.PreferredTheme);
+        user.ShowOnLeaderboard, user.PreferredLanguage, user.PreferredTheme, user.TimeZone);
 }
