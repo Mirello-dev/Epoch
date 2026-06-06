@@ -52,3 +52,33 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
 export function apiDownloadUrl(path: string): string {
   return `${API_BASE_URL}${path}`;
 }
+
+// Multipart upload helper. Unlike apiFetch it sends FormData (no JSON
+// Content-Type, so the browser sets the multipart boundary) while sharing the
+// same auth cookie and {data,error} envelope handling.
+export async function apiUpload<T>(path: string, form: FormData, signal?: AbortSignal): Promise<T> {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method: "POST",
+    credentials: "include",
+    body: form,
+    signal,
+  });
+
+  let envelope: ApiResponse<T> | null = null;
+  try {
+    envelope = (await response.json()) as ApiResponse<T>;
+  } catch {
+    envelope = null;
+  }
+
+  if (!response.ok || envelope?.error) {
+    const error = envelope?.error;
+    throw new ApiRequestError(
+      error?.code ?? "internal_error",
+      error?.message ?? response.statusText,
+      response.status,
+    );
+  }
+
+  return envelope?.data as T;
+}

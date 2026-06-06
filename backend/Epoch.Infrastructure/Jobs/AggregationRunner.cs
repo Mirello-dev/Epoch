@@ -75,6 +75,85 @@ public static class AggregationRunner
         return batch.Count;
     }
 
+    /// <summary>
+    /// Recomputes one user's entire daily and hourly timeline from scratch over
+    /// their full heartbeat history, replacing the existing rows. Needed after an
+    /// import: imported heartbeats usually predate the global watermark, so the
+    /// incremental <see cref="RunOnceAsync"/> never sees them and their time would
+    /// otherwise never enter the totals.
+    ///
+    /// To stay consistent with the incremental job, pending heartbeats are drained
+    /// first so the watermark covers every stored heartbeat. Without that, any of
+    /// this user's heartbeats newer than the watermark would be folded in again by
+    /// the next job tick and double-counted on top of this fresh rebuild.
+    /// </summary>
+    public static async Task RebuildUserAsync(EpochDbContext db, Guid userId, CancellationToken ct = default)
+    {
+        int processed;
+        do
+        {
+            processed = await RunOnceAsync(db, ct);
+        }
+        while (processed == BatchSize);
+
+        var existingDaily = await db.DailyStats.Where(s => s.UserId == userId).ToListAsync(ct);
+        var existingHourly = await db.HourlyStats.Where(s => s.UserId == userId).ToListAsync(ct);
+        db.DailyStats.RemoveRange(existingDaily);
+        db.HourlyStats.RemoveRange(existingHourly);
+        await db.SaveChangesAsync(ct);
+
+        var heartbeats = await db.Heartbeats
+            .Where(h => h.UserId == userId)
+            .OrderBy(h => h.Timestamp)
+            .ToListAsync(ct);
+
+        if (heartbeats.Count == 0)
+        {
+            return;
+        }
+
+        var timeZone = await db.Users
+            .Where(u => u.Id == userId)
+            .Select(u => u.TimeZone)
+            .FirstOrDefaultAsync(ct);
+        var timeZonesByUser = new Dictionary<Guid, TimeZoneInfo>
+        {
+            [userId] = TimeZones.Resolve(timeZone)
+        };
+
+        var result = AggregationCalculator.Compute(heartbeats, previousByUser: null, timeZonesByUser);
+
+        foreach (var (key, seconds) in result.Daily)
+        {
+            db.DailyStats.Add(new DailyStat
+            {
+                Id = Guid.NewGuid(),
+                UserId = key.UserId,
+                Date = key.Date,
+                Project = key.Project,
+                Language = key.Language,
+                Ide = key.Ide,
+                Os = key.Os,
+                TotalSeconds = Math.Min(seconds, AggregationCalculator.MaxDailySeconds)
+            });
+        }
+
+        foreach (var (key, seconds) in result.Hourly)
+        {
+            db.HourlyStats.Add(new HourlyStat
+            {
+                Id = Guid.NewGuid(),
+                UserId = key.UserId,
+                Hour = key.Hour,
+                Project = key.Project,
+                Language = key.Language,
+                TotalSeconds = Math.Min(seconds, AggregationCalculator.MaxHourlySeconds)
+            });
+        }
+
+        await db.SaveChangesAsync(ct);
+    }
+
     private static async Task UpsertDailyAsync(EpochDbContext db, AggregationResult result, CancellationToken ct)
     {
         foreach (var (key, seconds) in result.Daily)

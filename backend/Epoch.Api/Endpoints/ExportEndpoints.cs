@@ -11,6 +11,7 @@ public static class ExportEndpoints
     {
         app.MapGet("/api/export", async (
             string? format,
+            string? dataset,
             ExportService export,
             HttpContext context,
             CancellationToken ct) =>
@@ -18,21 +19,45 @@ public static class ExportEndpoints
             var userId = context.User.GetUserId();
             var response = context.Response;
 
-            if (string.Equals(format, "csv", StringComparison.OrdinalIgnoreCase))
+            var isCsv = string.Equals(format, "csv", StringComparison.OrdinalIgnoreCase);
+            var isJson = format is null || string.Equals(format, "json", StringComparison.OrdinalIgnoreCase);
+            if (!isCsv && !isJson)
             {
-                response.ContentType = "text/csv";
-                response.Headers.ContentDisposition = "attachment; filename=epoch-export.csv";
-                await export.WriteCsvAsync(response.Body, userId, ct);
+                throw AppException.Validation("Unsupported export format.");
             }
-            else if (format is null || string.Equals(format, "json", StringComparison.OrdinalIgnoreCase))
+
+            // "heartbeats" is the raw, re-importable backup; the default is the
+            // aggregated daily-stats view.
+            var isHeartbeats = string.Equals(dataset, "heartbeats", StringComparison.OrdinalIgnoreCase);
+            if (dataset is not null && !isHeartbeats &&
+                !string.Equals(dataset, "stats", StringComparison.OrdinalIgnoreCase))
             {
-                response.ContentType = "application/json";
-                response.Headers.ContentDisposition = "attachment; filename=epoch-export.json";
-                await export.WriteJsonAsync(response.Body, userId, ct);
+                throw AppException.Validation("Unsupported export dataset.");
+            }
+
+            var ext = isCsv ? "csv" : "json";
+            var name = isHeartbeats ? "epoch-heartbeats" : "epoch-export";
+            response.ContentType = isCsv ? "text/csv" : "application/json";
+            response.Headers.ContentDisposition = $"attachment; filename={name}.{ext}";
+
+            if (isHeartbeats)
+            {
+                if (isCsv)
+                {
+                    await export.WriteHeartbeatsCsvAsync(response.Body, userId, ct);
+                }
+                else
+                {
+                    await export.WriteHeartbeatsJsonAsync(response.Body, userId, ct);
+                }
+            }
+            else if (isCsv)
+            {
+                await export.WriteCsvAsync(response.Body, userId, ct);
             }
             else
             {
-                throw AppException.Validation("Unsupported export format.");
+                await export.WriteJsonAsync(response.Body, userId, ct);
             }
 
             return Results.Empty;

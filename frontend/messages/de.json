@@ -119,7 +119,23 @@
       "title": "Daten exportieren",
       "description": "Lade alle deine aggregierten Tracking-Daten herunter.",
       "json": "Als JSON exportieren",
-      "csv": "Als CSV exportieren"
+      "csv": "Als CSV exportieren",
+      "backupDescription": "Oder lade ein vollständiges Backup deiner rohen Heartbeats herunter, das du unten wieder importieren kannst.",
+      "backupJson": "Backup als JSON",
+      "backupCsv": "Backup als CSV"
+    },
+    "import": {
+      "title": "Daten importieren",
+      "description": "Importiere Programmieraktivität aus einer anderen Quelle. Deine Timeline wird nach jedem Import automatisch neu berechnet.",
+      "provider": "Quelle",
+      "providerPlaceholder": "Quelle auswählen",
+      "chooseFile": "Datei wählen",
+      "noFile": "Keine Datei ausgewählt",
+      "apiKey": "API-Schlüssel",
+      "apiKeyPlaceholder": "API-Schlüssel des Anbieters einfügen",
+      "import": "Importieren",
+      "importing": "Importiere…",
+      "success": "{imported} Heartbeats importiert ({skipped} übersprungen)."
     }
   },
   "leaderboard": {

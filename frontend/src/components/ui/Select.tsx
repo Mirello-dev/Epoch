@@ -38,6 +38,7 @@ export default function Select({ items, value, onChange, placeholder }: SelectPr
           side="top"
           align="end"
           sideOffset={8}
+          collisionPadding={16}
           className="z-50 min-w-[160px] border border-border bg-background"
         >
           {items.map((item) => (

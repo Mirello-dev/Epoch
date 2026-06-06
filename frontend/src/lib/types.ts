@@ -78,3 +78,21 @@ export interface CreatedApiKey {
 }
 
 export type DashboardRange = "today" | "yesterday" | "7d" | "90d" | "all";
+
+export interface ImportProvider {
+  id: string;
+  name: string;
+  sourceType: "file" | "api";
+  acceptedFormats: string[];
+}
+
+export interface ImportProvidersResponse {
+  providers: ImportProvider[];
+}
+
+export interface ImportResult {
+  parsed: number;
+  imported: number;
+  skipped: number;
+  warnings: string[];
+}

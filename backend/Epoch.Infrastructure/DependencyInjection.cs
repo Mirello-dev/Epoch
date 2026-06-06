@@ -1,5 +1,7 @@
+using Epoch.Core.Import;
 using Epoch.Infrastructure.Data;
 using Epoch.Infrastructure.Email;
+using Epoch.Infrastructure.Import;
 using Epoch.Infrastructure.Jobs;
 using Epoch.Infrastructure.Security;
 using Epoch.Infrastructure.Services;
@@ -38,6 +40,11 @@ public static class DependencyInjection
         services.AddScoped<ProfileService>();
         services.AddScoped<AccountService>();
         services.AddScoped<ExportService>();
+        services.AddScoped<ImportService>();
+
+        // Import providers are discovered as a set; register each one here and it
+        // is automatically listed by the API and rendered by the web UI.
+        services.AddScoped<IImportProvider, EpochImportProvider>();
 
         return services;
     }

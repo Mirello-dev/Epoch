@@ -119,7 +119,23 @@
       "title": "Export your data",
       "description": "Download all of your aggregated tracking data.",
       "json": "Export as JSON",
-      "csv": "Export as CSV"
+      "csv": "Export as CSV",
+      "backupDescription": "Or download a full backup of your raw heartbeats, which you can re-import below.",
+      "backupJson": "Backup as JSON",
+      "backupCsv": "Backup as CSV"
+    },
+    "import": {
+      "title": "Import your data",
+      "description": "Import coding activity from another source. Your timeline is recalculated automatically after each import.",
+      "provider": "Source",
+      "providerPlaceholder": "Select a source",
+      "chooseFile": "Choose file",
+      "noFile": "No file selected",
+      "apiKey": "API key",
+      "apiKeyPlaceholder": "Paste the provider's API key",
+      "import": "Import",
+      "importing": "Importing…",
+      "success": "Imported {imported} heartbeats ({skipped} skipped)."
     }
   },
   "leaderboard": {

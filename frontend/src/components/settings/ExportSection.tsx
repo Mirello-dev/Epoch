@@ -8,10 +8,11 @@ import Button from "@/components/ui/Button";
 export default function ExportSection() {
   const t = useTranslations("settings.export");
 
-  function download(format: "json" | "csv") {
+  function download(format: "json" | "csv", dataset?: "heartbeats") {
     // Navigating to the streaming endpoint triggers a download while still
     // sending the auth cookie.
-    window.location.href = apiDownloadUrl(`/export?format=${format}`);
+    const query = dataset ? `?format=${format}&dataset=${dataset}` : `?format=${format}`;
+    window.location.href = apiDownloadUrl(`/export${query}`);
   }
 
   return (
@@ -20,6 +21,11 @@ export default function ExportSection() {
       <div className="flex flex-wrap gap-6">
         <Button text={t("json")} keyName="j" onClick={() => download("json")} />
         <Button text={t("csv")} keyName="c" onClick={() => download("csv")} />
+      </div>
+      <p className="text-sm text-secondary">{t("backupDescription")}</p>
+      <div className="flex flex-wrap gap-6">
+        <Button text={t("backupJson")} onClick={() => download("json", "heartbeats")} />
+        <Button text={t("backupCsv")} onClick={() => download("csv", "heartbeats")} />
       </div>
     </SettingsSection>
   );

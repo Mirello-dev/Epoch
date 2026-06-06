@@ -6,6 +6,7 @@ import AccountSection from "@/components/settings/AccountSection";
 import ApiKeysSection from "@/components/settings/ApiKeysSection";
 import PreferencesSection from "@/components/settings/PreferencesSection";
 import ExportSection from "@/components/settings/ExportSection";
+import ImportSection from "@/components/settings/ImportSection";
 import DangerZoneSection from "@/components/settings/DangerZoneSection";
 
 export default function SettingsPage() {
@@ -19,6 +20,7 @@ export default function SettingsPage() {
         <ApiKeysSection />
         <PreferencesSection />
         <ExportSection />
+        <ImportSection />
         <DangerZoneSection />
       </div>
     </AppShell>

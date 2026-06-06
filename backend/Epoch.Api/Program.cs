@@ -104,6 +104,7 @@ app.MapHeartbeatEndpoints();
 app.MapDashboardEndpoints();
 app.MapSettingsEndpoints();
 app.MapExportEndpoints();
+app.MapImportEndpoints();
 app.MapAccountEndpoints();
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok" })).WithTags("Health");
