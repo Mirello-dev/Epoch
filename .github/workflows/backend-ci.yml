@@ -40,7 +40,7 @@ jobs:
 
       - name: Annotate test results
         if: failure()
-        uses: dorny/test-reporter@v1
+        uses: dorny/test-reporter@v3
         with:
           name: backend-tests
           path: "backend/**/test-results.trx"
