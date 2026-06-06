@@ -124,8 +124,15 @@ public class ExportService(EpochDbContext db)
             .ThenBy(s => s.Project)
             .AsNoTracking();
 
+    private const string FormulaTriggers = "=+-@\t\r";
+
     private static string Escape(string value)
     {
+        if (value.Length > 0 && FormulaTriggers.IndexOf(value[0]) >= 0)
+        {
+            value = "'" + value;
+        }
+
         if (value.Contains(',') || value.Contains('"') || value.Contains('\n'))
         {
             return "\"" + value.Replace("\"", "\"\"") + "\"";

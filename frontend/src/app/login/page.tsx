@@ -15,6 +15,13 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
 
+function safeRedirect(target: string | null): string {
+  if (target && target.startsWith("/") && !target.startsWith("//")) {
+    return target;
+  }
+  return "/dashboard";
+}
+
 function LoginForm() {
   const t = useTranslations("auth");
   const router = useRouter();
@@ -37,7 +44,7 @@ function LoginForm() {
       // Language follows the browser/system locale by default; it is only
       // pinned once the user explicitly chooses one in preferences.
       await queryClient.invalidateQueries({ queryKey: ["currentUser"] });
-      router.push(params.get("redirect") ?? "/dashboard");
+      router.push(safeRedirect(params.get("redirect")));
     } catch (err) {
       if (err instanceof ApiRequestError && err.code === "email_not_verified") {
         router.push(`/verify-email?email=${encodeURIComponent(email)}`);
