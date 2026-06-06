@@ -88,6 +88,35 @@ public class HeartbeatAndDashboardTests(DatabaseFixture fixture) : IntegrationTe
     }
 
     [Fact]
+    public async Task Dashboard_merges_languages_that_differ_only_by_casing()
+    {
+        var authed = CreateClient();
+        await RegisterVerifiedUserAsync(authed);
+        var key = await CreateApiKeyAsync(authed);
+        var hbClient = ApiKeyClient(key);
+
+        // Different editors report the same language with different casing. Each
+        // pair of consecutive pings yields 120s attributed to the earlier ping's
+        // language; the long gap between the pairs breaks the session so the
+        // second pair is attributed to its own casing.
+        var now = DateTimeOffset.UtcNow;
+        await hbClient.PostAsJsonAsync("/api/v1/heartbeat", Beat(now.AddSeconds(-600), lang: "csharp"), Json);
+        await hbClient.PostAsJsonAsync("/api/v1/heartbeat", Beat(now.AddSeconds(-480), lang: "csharp"), Json);
+        await hbClient.PostAsJsonAsync("/api/v1/heartbeat", Beat(now.AddSeconds(-120), lang: "CSharp"), Json);
+        await hbClient.PostAsJsonAsync("/api/v1/heartbeat", Beat(now, lang: "CSharp"), Json);
+
+        await RunAggregationAsync();
+
+        var stats = await authed.GetAsync("/api/dashboard/stats?range=today");
+        var env = await ReadEnvelopeAsync<DashboardStatsResponse>(stats);
+
+        // Both casings collapse into a single bucket holding the combined time.
+        var language = Assert.Single(env!.Data!.ByLanguage);
+        Assert.Equal(240, language.TotalSeconds);
+        Assert.Equal(language.Key, env.Data.TopLanguage);
+    }
+
+    [Fact]
     public async Task Aggregation_is_idempotent_across_runs()
     {
         var authed = CreateClient();
