@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/backend/">
+    <Project Path="backend/Epoch.Api/Epoch.Api.csproj" />
+    <Project Path="backend/Epoch.Core/Epoch.Core.csproj" />
+    <Project Path="backend/Epoch.Infrastructure/Epoch.Infrastructure.csproj" />
+    <Project Path="backend/Epoch.Tests/Epoch.Tests.csproj" />
+  </Folder>
+</Solution>
