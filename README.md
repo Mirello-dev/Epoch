@@ -1,11 +1,24 @@
+<div align="center">
+
+<img src="images/epoche-logo.svg" alt="Epoch" width="120" height="120">
+
 # Epoch
 
-Self-hosted coding-time tracking: editor extensions send heartbeats to the API,
-which derives coding time from the gaps between them and serves a per-user
-dashboard and leaderboard.
+**Self-hosted coding-time tracking.**
 
-- **Backend** — ASP.NET Core (.NET 10) + PostgreSQL/TimescaleDB
-- **Frontend** — Next.js (standalone output)
+Editor extensions send heartbeats to the API, which derives coding time from the
+gaps between them and serves a per-user dashboard and leaderboard.
+
+</div>
+
+---
+
+## Stack
+
+| Layer    | Technology                                       |
+| -------- | ------------------------------------------------ |
+| Backend  | ASP.NET Core (.NET 10) + PostgreSQL / TimescaleDB |
+| Frontend | Next.js (standalone output)                       |
 
 ## Repository layout
 
@@ -50,11 +63,10 @@ docker compose -f docker/stg/docker-compose.yml up -d --build
 
 ### Production — Docker Hub images
 
-Pulls prebuilt, versioned images instead of building. Set the namespace and the
-tag to deploy in `docker/prod/.env`:
+Pulls prebuilt, versioned images instead of building. Set the tag to deploy in
+`docker/prod/.env`:
 
 ```dotenv
-DOCKERHUB_NAMESPACE=your-dockerhub-user
 IMAGE_TAG=1.2.3        # a released version, or "latest"
 ```
 
@@ -81,17 +93,19 @@ git push origin v1.2.3
 
 Configure these repository secrets (Settings → Secrets and variables → Actions):
 
-| Secret               | Purpose                                   |
-| -------------------- | ----------------------------------------- |
+| Secret               | Purpose                                    |
+| -------------------- | ------------------------------------------ |
 | `DOCKERHUB_USERNAME` | Docker Hub namespace the images live under |
 | `DOCKERHUB_TOKEN`    | Docker Hub access token with write scope   |
 
-Published images: `<namespace>/epoch-api` and `<namespace>/epoch-web`.
+Published images: `mirello/epoch-api` and `mirello/epoch-web`.
 
 ## Health checks
 
 Both services expose a liveness endpoint used by the container `HEALTHCHECK`, and
 `web` waits for `api` to become healthy before starting:
 
-- API — `GET /health`
-- Web — `GET /healthz`
+| Service | Endpoint   |
+| ------- | ---------- |
+| API     | `/health`  |
+| Web     | `/healthz` |

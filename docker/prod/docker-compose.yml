@@ -16,7 +16,7 @@ services:
     restart: unless-stopped
 
   api:
-    image: ${DOCKERHUB_NAMESPACE}/epoch-api:${IMAGE_TAG:-latest}
+    image: mirello/epoch-api:${IMAGE_TAG:-latest}
     env_file: .env
     environment:
       ASPNETCORE_ENVIRONMENT: Production
@@ -34,7 +34,7 @@ services:
     restart: unless-stopped
 
   web:
-    image: ${DOCKERHUB_NAMESPACE}/epoch-web:${IMAGE_TAG:-latest}
+    image: mirello/epoch-web:${IMAGE_TAG:-latest}
     ports:
       - "${PORT:-3000}:3000"
     depends_on:
