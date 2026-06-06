@@ -16,9 +16,7 @@ services:
     restart: unless-stopped
 
   api:
-    build:
-      context: ../../backend
-      dockerfile: Dockerfile
+    image: ${DOCKERHUB_NAMESPACE}/epoch-api:${IMAGE_TAG:-latest}
     env_file: .env
     environment:
       ASPNETCORE_ENVIRONMENT: Production
@@ -36,12 +34,7 @@ services:
     restart: unless-stopped
 
   web:
-    build:
-      context: ../../frontend
-      dockerfile: Dockerfile
-      args:
-        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL}
-        API_INTERNAL_URL: http://api:5000
+    image: ${DOCKERHUB_NAMESPACE}/epoch-web:${IMAGE_TAG:-latest}
     ports:
       - "${PORT:-3000}:3000"
     depends_on:
